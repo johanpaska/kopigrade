@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-error">
+  <div class="empty-state__circle">
+    <div class="bean-box bean-box--34">
+      <div class="bean-rotate">
+        <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}"
+             alt=""
+             width="17.68"
+             height="25.8403">
+      </div>
+    </div>
+  </div>
+  <p class="page-error__code">{{ status_code | default(404) }}</p>
+  <h1 class="page-error__title">{{ error_title | default('Halaman tidak ditemukan') }}</h1>
+  <p class="page-error__msg">{{ error_message | default('Maaf, halaman yang Anda tuju tidak tersedia.') }}</p>
+  <a href="{{ url_for('main.scan_page') }}" class="btn btn--primary">Kembali ke Scan</a>
+</div>
+{% endblock %}

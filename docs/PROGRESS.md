@@ -26,3 +26,11 @@
 | T3.7 | DONE | 2026-11-06 | A2 | Error handler 404/413/500 merender `error.html` untuk halaman & JSON untuk `/api/*`; logging INFO per prediksi tanpa data gambar |
 | T3.8 | DONE | 2026-11-06 | A2 | `flask purge-unsaved` & `flask purge-orphans` teruji di `tests/test_database.py::test_purge_unsaved_and_orphan_files_and_cli` |
 | T4.1 | DONE | 2026-11-06 | A3 | `Get-FileHash`: 12 SVG sumber = tujuan (`Match=True`), `tab-panduan-active.svg` (`stroke="#1f4d3a"`), `tokens.css` & `base.css` siap |
+| T4.2 | DONE | 2026-11-06 | A3 | `base.html`, `partials/{tab_bar,toast,chip}.html`, `components.css`, `common.js` sesuai §2.3 |
+| T4.3 | DONE | 2026-11-06 | A3 | `scan.html` & `.page-scan` di `pages.css` sesuai `design/screen-1-scan.png`, fallback form `/predict` berfungsi |
+| T4.4 | DONE | 2026-11-06 | A3 | `scan.js`: WebRTC `getUserMedia`, fallback Galeri, center-square crop canvas, `POST /api/predict`, cleanup stream & anti double-submit |
+| T4.5 | DONE | 2026-11-06 | A3 | `partials/tips_sheet.html` (`<dialog>` bottom sheet, animasi slide-up 200ms, tutup via tombol/backdrop/Esc, fokus kembali) |
+| T4.6 | DONE | 2026-11-06 | A3 | `hasil.html` & `.page-hasil` sesuai `design/screen-2-hasil.png` + kartu keterangan kelas (F-04) + banner low confidence <60% (F-05) + simpan/hapus |
+| T4.7 | DONE | 2026-11-06 | A3 | `riwayat.html` & `.page-riwayat` sesuai `design/screen-3-riwayat.png` + filter kelas (`?kelas=`) + empty state + pagination |
+| T4.8 | DONE | 2026-11-06 | A3 | `panduan.html` & `.page-panduan` memuat data dinamis `labels.json`, `model_card.json` (Akurasi 95,83%, F1 0,9581), modal zoom `confusion_matrix.png`, & tim |
+| T4.9 | DONE | 2026-11-06 | A3 | `error.html` (404/413/500) dengan layout aplikasi & tombol kembali ke Scan; flash messages dirender sebagai toast |
