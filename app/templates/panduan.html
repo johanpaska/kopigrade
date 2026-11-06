@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class %}
+
+{% block content %}
+<div class="page-panduan" data-name="4. Panduan">
+  <header class="page-header">
+    <h1 class="page-title">Panduan</h1>
+    <p class="page-subtitle">Cara memakai aplikasi dan tentang model.</p>
+  </header>
+
+  <div class="panduan-sections">
+    <section class="card" aria-labelledby="sec-foto">
+      <h2 id="sec-foto" class="section-title">1. Cara mengambil foto</h2>
+      <ol class="numbered-list">
+        <li>Letakkan <strong>1 biji kopi arabika</strong> hijau (green bean) per foto agar klasifikasi akurat.</li>
+        <li>Gunakan <strong>latar polos terang atau putih</strong> tanpa motif yang mengganggu.</li>
+        <li>Pastikan <strong>cahaya merata</strong> tanpa bayangan keras maupun pantulan silau.</li>
+        <li>Ambil foto dari jarak dekat hingga biji memenuhi sekitar <strong>50% bingkai viewfinder</strong>.</li>
+        <li>Pastikan <strong>fokus kamera tajam</strong> sehingga tekstur dan alur tengah (center cut) terlihat jelas.</li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="sec-kelas">
+      <h2 id="sec-kelas" class="section-title">2. Kelas mutu biji kopi</h2>
+      <div class="class-guide-list">
+        {% for item in labels %}
+          <div class="class-guide-item">
+            {{ chip_class(item.key, item.name) }}
+            <p class="class-guide-item__desc">{{ item.description }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sec-model">
+      <h2 id="sec-model" class="section-title">3. Tentang model CNN kustom</h2>
+      <p class="hasil-info-desc">
+        Model <strong>{{ model_card.get('model_name', 'kopigrade_cnn_S2') }}</strong> dibangun dan dilatih dari nol (<em>random initialization He normal</em>, <strong>tanpa model pre-trained / transfer learning</strong>) dengan 4 blok konvolusi (32→64→128→256 filter), BatchNormalization, Dropout, dan GlobalAveragePooling2D ({{ "{:,}".format(model_card.get('total_params', 617700)).replace(",", ".") }} parameter, input {{ model_card.get('input_size', [128, 128, 3])[0] }}×{{ model_card.get('input_size', [128, 128, 3])[1] }} RGB).
+      </p>
+      <p class="text-caption">
+        Dataset: <strong>{{ model_card.get('dataset', {}).get('name', 'USK-Coffee Dataset') }}</strong> ({{ "{:,}".format(model_card.get('dataset', {}).get('total_processed', 7999)).replace(",", ".") }} citra: {{ model_card.get('dataset', {}).get('splits', {}).get('train', 5599) }} latih · {{ model_card.get('dataset', {}).get('splits', {}).get('val', 1200) }} validasi · {{ model_card.get('dataset', {}).get('splits', {}).get('test', 1200) }} uji).
+      </p>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-box__val">{{ acc_pct }}</span>
+          <span class="metric-box__lbl">Akurasi Test Set</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-box__val">{{ macro_f1_str }}</span>
+          <span class="metric-box__lbl">Macro F1-Score</span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-open-cm" class="cm-preview-btn" aria-label="Perbesar gambar Confusion Matrix">
+        <img src="{{ url_for('static', filename='reports/confusion_matrix.png') }}"
+             alt="Confusion Matrix evaluasi test set KopiGrade"
+             loading="lazy">
+        <span class="text-caption">Ketuk untuk memperbesar Confusion Matrix</span>
+      </button>
+    </section>
+
+    <section class="card" aria-labelledby="sec-tim">
+      <h2 id="sec-tim" class="section-title">4. Tim pengembang</h2>
+      <div class="team-list">
+        {% for member in team %}
+          <div class="team-member">
+            <p class="team-member__name">{{ member.nama }} ({{ member.nim }})</p>
+            <p class="team-member__role">{{ member.peran }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <p class="hasil-model-caption">
+      Versi model {{ model_card.get('version', '1.0.0-s2') }} · Dilatih {{ trained_wib }} WIB
+    </p>
+  </div>
+</div>
+
+<dialog id="cm-dialog" class="zoom-dialog" aria-label="Confusion Matrix Layar Penuh">
+  <div class="zoom-dialog__panel">
+    <img src="{{ url_for('static', filename='reports/confusion_matrix.png') }}"
+         alt="Confusion Matrix evaluasi test set KopiGrade">
+    <button type="button" id="btn-close-cm" class="btn btn--secondary">Tutup</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var openBtn = document.getElementById("btn-open-cm");
+    var closeBtn = document.getElementById("btn-close-cm");
+    var dlg = document.getElementById("cm-dialog");
+    if (openBtn && dlg) {
+      openBtn.addEventListener("click", function () {
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "open");
+      });
+      if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          dlg.close();
+        });
+      }
+      dlg.addEventListener("click", function (ev) {
+        if (ev.target === dlg) dlg.close();
+      });
+    }
+  });
+</script>
+{% endblock %}
