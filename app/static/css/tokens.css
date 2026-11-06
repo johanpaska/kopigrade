@@ -1,0 +1,41 @@
+/* Design Tokens KopiGrade (T4.1 - Sumber: Figma §2.1 & §2.2) */
+:root {
+  /* Colors */
+  --color-bg: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-text: #1b1f1c;
+  --color-text-muted: #5a615c;
+  --color-primary: #1f4d3a;
+  --color-dark: #1b1f1c;
+  --color-border: #dde1dc;
+  --color-track: #e3e6e1;
+  --color-bar-muted: #8e968f;
+  --color-desktop-bg: #e9ebe6;
+
+  /* Class Chips (D1: Mutu 1..4 -> Premium, Longberry, Peaberry, Defect) */
+  --chip-premium-bg: #ddebe3;
+  --chip-premium-fg: #1f4d3a;
+  --chip-longberry-bg: #e8ecd8;
+  --chip-longberry-fg: #4b5a12;
+  --chip-peaberry-bg: #f6e8cf;
+  --chip-peaberry-fg: #7a4b0b;
+  --chip-defect-bg: #f4dad3;
+  --chip-defect-fg: #8a2c16;
+
+  /* Border Radii */
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-btn: 14px;
+  --radius-sm: 12px;
+  --radius-pill: 22px;
+
+  /* Spacing & Layout */
+  --space-page: 24px;
+  --container-width: 390px;
+  --container-max-width: 430px;
+  --tab-bar-height: 76px;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}

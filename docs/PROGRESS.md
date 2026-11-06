@@ -25,3 +25,4 @@
 | T3.6 | DONE | 2026-11-06 | A2 | `pytest tests/test_api.py` 2 passed; `/api/health` 200 & `/api/predict` (200 JSON, 400 bad_type/corrupt/csrf, 413 >5 MB JSON) |
 | T3.7 | DONE | 2026-11-06 | A2 | Error handler 404/413/500 merender `error.html` untuk halaman & JSON untuk `/api/*`; logging INFO per prediksi tanpa data gambar |
 | T3.8 | DONE | 2026-11-06 | A2 | `flask purge-unsaved` & `flask purge-orphans` teruji di `tests/test_database.py::test_purge_unsaved_and_orphan_files_and_cli` |
+| T4.1 | DONE | 2026-11-06 | A3 | `Get-FileHash`: 12 SVG sumber = tujuan (`Match=True`), `tab-panduan-active.svg` (`stroke="#1f4d3a"`), `tokens.css` & `base.css` siap |
