@@ -20,3 +20,8 @@
 | T3.1 | DONE | 2026-11-06 | A2 | `pytest tests/test_routes.py::test_app_starts` PASSED; `create_app`, `app/config.py`, dan `wsgi.py` berjalan (`GET /` 200 OK) |
 | T3.2 | DONE | 2026-11-06 | A2 | `pytest tests/test_predictor.py` 4 passed; singleton TFLite/Keras, argmax 10 citra test identik 100%, RGBA/EXIF aman, waktu < 10 ms |
 | T3.3 | DONE | 2026-11-06 | A2 | `pytest tests/test_database.py` 3 passed; CRUD, filter, pagination, purge_unsaved, dan semua query memakai parameter binding (`?`) |
+| T3.4 | DONE | 2026-11-06 | A2 | `pytest tests/test_routes.py -k "utils or validate_upload"` 2 passed; semua 5 kode error validasi, nama file `uuid4`, `format_percent` (`92,4%`), `format_datetime_wib` (`5 Nov 2026, 09.14`) |
+| T3.5 | DONE | 2026-11-06 | A2 | `pytest tests/test_routes.py` 4 passed; semua route (`/`, `/predict`, `/hasil/<id>`, `/simpan`, `/hapus`, `/riwayat`, `/panduan`, `/media`) + CSRF + anti path traversal OK |
+| T3.6 | DONE | 2026-11-06 | A2 | `pytest tests/test_api.py` 2 passed; `/api/health` 200 & `/api/predict` (200 JSON, 400 bad_type/corrupt/csrf, 413 >5 MB JSON) |
+| T3.7 | DONE | 2026-11-06 | A2 | Error handler 404/413/500 merender `error.html` untuk halaman & JSON untuk `/api/*`; logging INFO per prediksi tanpa data gambar |
+| T3.8 | DONE | 2026-11-06 | A2 | `flask purge-unsaved` & `flask purge-orphans` teruji di `tests/test_database.py::test_purge_unsaved_and_orphan_files_and_cli` |
