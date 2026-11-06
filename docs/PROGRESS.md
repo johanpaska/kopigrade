@@ -34,3 +34,5 @@
 | T4.7 | DONE | 2026-11-06 | A3 | `riwayat.html` & `.page-riwayat` sesuai `design/screen-3-riwayat.png` + filter kelas (`?kelas=`) + empty state + pagination |
 | T4.8 | DONE | 2026-11-06 | A3 | `panduan.html` & `.page-panduan` memuat data dinamis `labels.json`, `model_card.json` (Akurasi 95,83%, F1 0,9581), modal zoom `confusion_matrix.png`, & tim |
 | T4.9 | DONE | 2026-11-06 | A3 | `error.html` (404/413/500) dengan layout aplikasi & tombol kembali ke Scan; flash messages dirender sebagai toast |
+| T4.10 | DONE | 2026-11-06 | A3 | Responsif 320/360/390/430/1280px `no_overflow=true`, touch target ≥44×44px, kontras `#5a615c` di atas `#f4f5f2` = `5,71:1` (≥4,5:1), A11y = 100/100, Best Practices = 100/100 |
+| T4.11 | DONE | 2026-11-06 | A3 | Visual QA 390×844 selesai (`reports/visual_qa/compare-{1-scan,2-hasil,3-riwayat}.png`); posisi/ukuran identik Figma (penyimpangan terencana D1, D5, F-04/F-05 tercatat) |

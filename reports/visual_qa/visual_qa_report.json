@@ -1,0 +1,126 @@
+{
+  "overflow_results": {
+    "320px_/": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "no_overflow": true
+    },
+    "320px_/hasil/11111111111111111111111111111111": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "no_overflow": true
+    },
+    "320px_/riwayat": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "no_overflow": true
+    },
+    "320px_/panduan": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "no_overflow": true
+    },
+    "360px_/": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "no_overflow": true
+    },
+    "360px_/hasil/11111111111111111111111111111111": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "no_overflow": true
+    },
+    "360px_/riwayat": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "no_overflow": true
+    },
+    "360px_/panduan": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "no_overflow": true
+    },
+    "390px_/": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "no_overflow": true
+    },
+    "390px_/hasil/11111111111111111111111111111111": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "no_overflow": true
+    },
+    "390px_/riwayat": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "no_overflow": true
+    },
+    "390px_/panduan": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "no_overflow": true
+    },
+    "430px_/": {
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "no_overflow": true
+    },
+    "430px_/hasil/11111111111111111111111111111111": {
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "no_overflow": true
+    },
+    "430px_/riwayat": {
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "no_overflow": true
+    },
+    "430px_/panduan": {
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "no_overflow": true
+    },
+    "1280px_/": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "no_overflow": true
+    },
+    "1280px_/hasil/11111111111111111111111111111111": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "no_overflow": true
+    },
+    "1280px_/riwayat": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "no_overflow": true
+    },
+    "1280px_/panduan": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "no_overflow": true
+    },
+    "desktop_1280_container": {
+      "shell_width": 430,
+      "tab_bar_width": 430
+    }
+  },
+  "a11y_checks": {
+    "/": {
+      "imgs_missing_alt": 0,
+      "small_touch_targets": []
+    },
+    "/hasil/11111111111111111111111111111111": {
+      "imgs_missing_alt": 0,
+      "small_touch_targets": []
+    },
+    "/riwayat": {
+      "imgs_missing_alt": 0,
+      "small_touch_targets": []
+    },
+    "/panduan": {
+      "imgs_missing_alt": 0,
+      "small_touch_targets": []
+    }
+  }
+}

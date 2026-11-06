@@ -147,6 +147,12 @@ video {
   height: 34px;
 }
 
+.bean-box--34[hidden],
+.bean-box--80[hidden],
+.bean-box--110[hidden] {
+  display: none !important;
+}
+
 .bean-rotate {
   transform: rotate(-30deg);
   display: flex;

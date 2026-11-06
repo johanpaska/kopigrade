@@ -212,6 +212,7 @@ def riwayat_page():
     for r in rows:
         key = r["label_key"]
         meta = CLASS_METADATA.get(key, {})
+        thumb_file = r["thumb_file"] or ""
         items.append(
             {
                 "id": r["id"],
@@ -220,7 +221,8 @@ def riwayat_page():
                 "mutu": meta.get("mutu", 1),
                 "confidence_text": format_percent(r["confidence"], decimals=1),
                 "created_wib": format_datetime_wib(r["created_at"]),
-                "thumb_url": url_for("main.media_file", kind="thumb", filename=r["thumb_file"]),
+                "thumb_url": url_for("main.media_file", kind="thumb", filename=thumb_file) if thumb_file else "",
+                "use_bean_placeholder": not bool(thumb_file),
                 "detail_url": url_for("main.hasil_page", pred_id=r["id"], **{"from": "riwayat"}),
             }
         )
