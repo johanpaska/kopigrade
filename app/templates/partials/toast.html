@@ -1,0 +1,10 @@
+{# Kontainer Toast & Flash Messages (T4.2 & T4.9) #}
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="toast" role="alert" data-autodismiss="true">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>

@@ -1,0 +1,15 @@
+{# Macro komponen Chip Kelas & Chip Filter (T4.2) #}
+{% macro chip_class(key, label=None) %}
+  {% set k = (key or 'premium')|lower %}
+  {% set txt = label if label else CLASS_DISPLAY.get(k, k|capitalize) %}
+  <span class="chip-class chip-class--{{ k }}">{{ txt }}</span>
+{% endmacro %}
+
+{% macro chip_filter(key, label, active=False) %}
+  {% set href = url_for('main.riwayat_page', kelas=key) if key else url_for('main.riwayat_page') %}
+  <a href="{{ href }}"
+     class="chip-filter{% if active %} chip-filter--active{% endif %}"
+     {% if active %}aria-current="true"{% endif %}>
+    {{ label }}
+  </a>
+{% endmacro %}

@@ -1,0 +1,32 @@
+{# Navigasi Utama Bawah / Tab Bar (T4.2 - §2.3) #}
+<nav class="tab-bar" aria-label="Navigasi utama">
+  <a href="{{ url_for('main.scan_page') }}"
+     class="tab-bar__item{% if active_tab == 'scan' %} tab-bar__item--active{% endif %}"
+     {% if active_tab == 'scan' %}aria-current="page"{% endif %}>
+    <span class="icon-22">
+      <img src="{{ url_for('static', filename='img/tab-scan-active.svg' if active_tab == 'scan' else 'img/tab-scan-inactive.svg') }}"
+           alt="" width="22" height="22">
+    </span>
+    <span>Scan</span>
+  </a>
+
+  <a href="{{ url_for('main.riwayat_page') }}"
+     class="tab-bar__item{% if active_tab == 'riwayat' %} tab-bar__item--active{% endif %}"
+     {% if active_tab == 'riwayat' %}aria-current="page"{% endif %}>
+    <span class="icon-22">
+      <img src="{{ url_for('static', filename='img/tab-riwayat-active.svg' if active_tab == 'riwayat' else 'img/tab-riwayat-inactive.svg') }}"
+           alt="" width="22" height="22">
+    </span>
+    <span>Riwayat</span>
+  </a>
+
+  <a href="{{ url_for('main.panduan_page') }}"
+     class="tab-bar__item{% if active_tab == 'panduan' %} tab-bar__item--active{% endif %}"
+     {% if active_tab == 'panduan' %}aria-current="page"{% endif %}>
+    <span class="icon-22">
+      <img src="{{ url_for('static', filename='img/tab-panduan-active.svg' if active_tab == 'panduan' else 'img/tab-panduan-inactive.svg') }}"
+           alt="" width="22" height="22">
+    </span>
+    <span>Panduan</span>
+  </a>
+</nav>
