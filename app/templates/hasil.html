@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class %}
+
+{% block content %}
+<div class="page-hasil" data-name="2. Hasil">
+  <header class="header-bar" data-name="Header">
+    <a href="{{ back_url }}" class="back-btn" aria-label="Kembali">
+      <span class="icon-22">
+        <img src="{{ url_for('static', filename='img/icon-back.svg') }}"
+             alt=""
+             width="22"
+             height="22">
+      </span>
+    </a>
+    <h1 class="header-title">Hasil klasifikasi</h1>
+  </header>
+
+  <div class="hasil-photo-wrap" data-name="Foto wrap">
+    <div class="hasil-photo-box" data-name="Foto dianalisis">
+      {% if pred.image_file %}
+        <img src="{{ url_for('main.media_file', kind='image', filename=pred.image_file) }}"
+             alt="Foto biji kopi yang dianalisis"
+             class="hasil-photo-box__img"
+             onerror="this.style.display='none'; this.nextElementSibling.removeAttribute('hidden');">
+        <div class="bean-box bean-box--80" hidden>
+          <div class="bean-rotate">
+            <img src="{{ url_for('static', filename='img/bean-hasil.svg') }}"
+                 alt=""
+                 width="41.6"
+                 height="60.8008">
+          </div>
+        </div>
+      {% else %}
+        <div class="bean-box bean-box--80">
+          <div class="bean-rotate">
+            <img src="{{ url_for('static', filename='img/bean-hasil.svg') }}"
+                 alt=""
+                 width="41.6"
+                 height="60.8008">
+          </div>
+        </div>
+        <p class="hasil-photo-box__caption">[Foto yang dianalisis]</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if pred.low_confidence %}
+    <div class="hasil-banner-wrap">
+      <div class="banner-low-confidence" role="alert">
+        Keyakinan model rendah (&lt; 60%). Pastikan foto hanya memuat 1 biji kopi di latar polos terang dengan pencahayaan merata, lalu coba scan ulang.
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="hasil-card-wrap" data-name="Kartu wrap">
+    <section class="card" data-name="Kartu hasil" aria-label="Hasil utama klasifikasi">
+      <p class="text-label-sm">Prediksi mutu</p>
+
+      <div class="hasil-main-row" data-name="Hasil utama">
+        <p class="hasil-class-title">{{ label_name }}</p>
+        <div class="chip-confidence" data-name="Chip keyakinan">
+          <span>Yakin {{ confidence_text }}</span>
+        </div>
+      </div>
+
+      <div class="prob-list" data-name="Probabilitas">
+        <p class="text-label-sm">Probabilitas tiap kelas</p>
+        {% for p in probabilities %}
+          <div class="prob-row" data-name="Baris {{ p.name }}">
+            <span class="prob-row__label">{{ p.name }}</span>
+            <div class="prob-row__track" data-name="Track">
+              <div class="prob-row__fill{% if loop.first %} prob-row__fill--top{% endif %}"
+                   style="width: {{ (p.prob * 100) | round(1) }}%"></div>
+            </div>
+            <span class="prob-row__pct">{{ p.prob_text }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  {% if not hide_extra_card %}
+  <div class="hasil-card-wrap hasil-card-wrap--secondary" data-name="Kartu keterangan kelas">
+    <section class="card" aria-label="Keterangan dan rekomendasi mutu">
+      <div>
+        {{ chip_class(pred.label_key, label_name) }}
+      </div>
+      <p class="hasil-info-desc">{{ description }}</p>
+      <p class="hasil-info-rec">{{ recommendation }}</p>
+    </section>
+  </div>
+  {% endif %}
+
+  <p class="hasil-model-caption" data-name="Keterangan model">
+    Model CNN kustom · input {{ input_size_str }}
+  </p>
+
+  <div class="flex-spacer"></div>
+
+  <div class="hasil-actions" data-name="Aksi">
+    {% if pred.saved %}
+      <button type="button" class="btn btn--primary btn--saved" disabled aria-disabled="true">
+        Tersimpan ✓
+      </button>
+    {% else %}
+      <form action="{{ url_for('main.simpan_hasil', pred_id=pred.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--primary">Simpan ke riwayat</button>
+      </form>
+    {% endif %}
+
+    <a href="{{ url_for('main.scan_page') }}" class="btn btn--secondary">Scan ulang</a>
+
+    {% if pred.saved %}
+      <form id="delete-history-form"
+            class="hasil-delete-form"
+            action="{{ url_for('main.hapus_hasil', pred_id=pred.id) }}"
+            method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-link-danger">Hapus dari riwayat</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/hasil.js') }}" defer></script>
+{% endblock %}
