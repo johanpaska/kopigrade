@@ -87,12 +87,29 @@ def make_dataset(
     ds = ds.batch(batch_size)
 
     if augment:
-        augmenter = build_augmenter(seed=SEED)
+        if keras.backend.backend() == "tensorflow":
+            augmenter = build_augmenter(seed=SEED)
 
-        def _apply_aug(images: tf.Tensor, targets: tf.Tensor) -> tuple[tf.Tensor, tf.Tensor]:
-            aug_imgs = augmenter(images, training=True)
-            aug_imgs = tf.clip_by_value(aug_imgs, 0.0, 1.0)
-            return aug_imgs, targets
+            def _apply_aug(images: tf.Tensor, targets: tf.Tensor) -> tuple[tf.Tensor, tf.Tensor]:
+                aug_imgs = augmenter(images, training=True)
+                aug_imgs = tf.clip_by_value(aug_imgs, 0.0, 1.0)
+                return aug_imgs, targets
+        else:
+            def _apply_aug(images: tf.Tensor, targets: tf.Tensor) -> tuple[tf.Tensor, tf.Tensor]:
+                aug_imgs = tf.image.random_flip_left_right(images, seed=SEED)
+                aug_imgs = tf.image.random_flip_up_down(aug_imgs, seed=SEED + 1)
+                # Random 90-degree rotations + random zoom crop (90%..100%)
+                k = tf.random.uniform([], minval=0, maxval=4, dtype=tf.int32, seed=SEED + 2)
+                aug_imgs = tf.image.rot90(aug_imgs, k=k)
+                scale = tf.random.uniform([], minval=0.90, maxval=1.00, seed=SEED + 3)
+                crop_sz = tf.cast(tf.round(scale * float(IMG_SIZE)), tf.int32)
+                batch_sz = tf.shape(aug_imgs)[0]
+                aug_imgs = tf.image.random_crop(aug_imgs, size=[batch_sz, crop_sz, crop_sz, 3], seed=SEED + 4)
+                aug_imgs = tf.image.resize(aug_imgs, [IMG_SIZE, IMG_SIZE], method="bilinear")
+                aug_imgs = tf.image.random_brightness(aug_imgs, max_delta=0.10, seed=SEED + 5)
+                aug_imgs = tf.image.random_contrast(aug_imgs, lower=0.90, upper=1.10, seed=SEED + 6)
+                aug_imgs = tf.clip_by_value(aug_imgs, 0.0, 1.0)
+                return aug_imgs, targets
 
         ds = ds.map(_apply_aug, num_parallel_calls=tf.data.AUTOTUNE)
 

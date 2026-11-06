@@ -12,3 +12,4 @@
 | T2.1 | DONE | 2026-11-06 | A1 | `python -m src.data --check`: batch `(32, 128, 128, 3)` float32 `[0, 1]`, one-hot `(32, 4)`, val deterministik OK, `reports/augmentation_preview.png` tersimpan |
 | T2.2 | DONE | 2026-11-06 | A1 | `pytest tests/test_model.py` 6 passed; S1=4.288.196 params, S2/S3=617.700 params (2,36 MB), output `(None, 4)`, bebas `applications`/`imagenet` |
 | T2.3 | DONE | 2026-11-06 | A1 | `python -m src.train --variant S1 --epochs 1` sukses (42,3s); `experiments/S1/{best.keras,config.json,history.csv}` terbentuk |
+| T2.4 | DONE | 2026-11-06 | A1 | Eksperimen S1, S2, S3 selesai (`reports/experiments_summary.csv`): S1 val_acc=84,92% (loss=0,4336), S2 val_acc=95,08% (loss=0,1345), S3 val_acc=86,75% (loss=0,3756). Model terpilih: **S2** (val_acc tertinggi & val_loss terendah) |

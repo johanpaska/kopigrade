@@ -1,2 +1,4 @@
 variant,params,augment,epochs_ran,best_epoch,best_val_acc,max_val_acc,best_val_loss,train_time_sec
-S1,4288196,False,1,1,0.540833,0.540833,1.084304,42.32
+S1,4288196,False,26,16,0.849167,0.863333,0.433576,289.11
+S2,617700,False,50,44,0.950833,0.953333,0.134537,1496.81
+S3,617700,True,43,33,0.8675,0.8675,0.375559,1570.95

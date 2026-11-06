@@ -5,9 +5,19 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import time
 from datetime import datetime, timezone
 from typing import Any
+
+# Gunakan backend GPU PyTorch secara otomatis jika CUDA tersedia dan KERAS_BACKEND belum di-set
+if "KERAS_BACKEND" not in os.environ:
+    try:
+        import torch
+        if torch.cuda.is_available():
+            os.environ["KERAS_BACKEND"] = "torch"
+    except Exception:
+        pass
 
 import keras
 import numpy as np
@@ -33,6 +43,13 @@ def train_variant(
     if deterministic:
         try:
             tf.config.experimental.enable_op_determinism()
+        except Exception:
+            pass
+    else:
+        try:
+            import torch
+            if torch.cuda.is_available():
+                torch.backends.cudnn.benchmark = True
         except Exception:
             pass
 

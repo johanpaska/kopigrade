@@ -17,7 +17,7 @@ def _conv_bn_relu(x: keras.KerasTensor, filters: int, name_prefix: str) -> keras
         kernel_initializer="he_normal",
         name=f"{name_prefix}_conv",
     )(x)
-    x = layers.BatchNormalization(name=f"{name_prefix}_bn")(x)
+    x = layers.BatchNormalization(momentum=0.9, name=f"{name_prefix}_bn")(x)
     x = layers.Activation("relu", name=f"{name_prefix}_relu")(x)
     return x
 
