@@ -1,0 +1,157 @@
+{
+  "perf": {
+    "n_requests": 10,
+    "payload_size_mb": 3.11,
+    "e2e_min_ms": 422.84,
+    "e2e_mean_ms": 1437.07,
+    "e2e_max_ms": 10011.42,
+    "infer_min_ms": 122,
+    "infer_mean_ms": 148.8,
+    "infer_max_ms": 168,
+    "all_runs_ms": [
+      10011.42,
+      422.84,
+      516.77,
+      463.16,
+      480.76,
+      499.64,
+      520.59,
+      440.33,
+      516.24,
+      498.91
+    ]
+  },
+  "heldout_80": {
+    "total": 80,
+    "correct": 75,
+    "accuracy_pct": 93.75,
+    "confusion_matrix": {
+      "premium": {
+        "premium": 18,
+        "longberry": 0,
+        "peaberry": 1,
+        "defect": 1
+      },
+      "longberry": {
+        "premium": 0,
+        "longberry": 20,
+        "peaberry": 0,
+        "defect": 0
+      },
+      "peaberry": {
+        "premium": 2,
+        "longberry": 0,
+        "peaberry": 18,
+        "defect": 0
+      },
+      "defect": {
+        "premium": 0,
+        "longberry": 1,
+        "peaberry": 0,
+        "defect": 19
+      }
+    }
+  },
+  "external_defect_50": {
+    "total": 50,
+    "predictions_by_class": {
+      "premium": 3,
+      "longberry": 6,
+      "peaberry": 0,
+      "defect": 41
+    },
+    "defect_rate_pct": 82.0,
+    "sample_details": [
+      {
+        "folder": "Partial Black",
+        "file": "Partial Black_14.jpg",
+        "pred": "defect",
+        "conf": "99,7%"
+      },
+      {
+        "folder": "Cut",
+        "file": "Cut_53.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Broken",
+        "file": "Broken_26.jpg",
+        "pred": "longberry",
+        "conf": "99,0%"
+      },
+      {
+        "folder": "Severe Insect Damange",
+        "file": "Severe Insect Damange_04.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Full Black",
+        "file": "Full Black_17.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Floater",
+        "file": "Floater_34.jpg",
+        "pred": "defect",
+        "conf": "74,8%"
+      },
+      {
+        "folder": "Floater",
+        "file": "Floater_12.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Dry Cherry",
+        "file": "Dry Cherry_15.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Partial Sour",
+        "file": "Partial Sour_49.jpg",
+        "pred": "defect",
+        "conf": "57,6%"
+      },
+      {
+        "folder": "Cut",
+        "file": "Cut_43.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Partial Black",
+        "file": "Partial Black_52.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Severe Insect Damange",
+        "file": "Severe Insect Damange_03.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      },
+      {
+        "folder": "Slight Insect Damage",
+        "file": "Slight Insect Damage_44.jpg",
+        "pred": "defect",
+        "conf": "98,2%"
+      },
+      {
+        "folder": "Immature",
+        "file": "Immature_50.jpg",
+        "pred": "premium",
+        "conf": "88,5%"
+      },
+      {
+        "folder": "Cut",
+        "file": "Cut_28.jpg",
+        "pred": "defect",
+        "conf": "100,0%"
+      }
+    ]
+  }
+}
