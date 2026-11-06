@@ -40,3 +40,9 @@
 | T5.2 | DONE | 2026-11-06 | A3 | Black-box testing TC-01 s.d. TC-20 semuanya **Valid** dan terdokumentasi di `docs/TESTING.md` |
 | T5.3 | DONE | 2026-11-06 | A3 | Uji performa 10× `/api/predict` (payload 3,11 MB): inferensi rata-rata **148,8 ms** (0,15 dtk), E2E warm rata-rata **484,4 ms** (0,48 dtk) ≤ 3 detik -> **PASS** (`docs/TESTING.md`) |
 | T5.4 | DONE | 2026-11-06 | A3 | Uji citra dunia nyata (`reports/realworld_test.md`): 80 sampel uji akurasi **93,75%** (75/80), 50 sampel cacat lintas-domain `Dataset/` terdeteksi `defect` **82,00%** (41/50) beserta analisis domain shift |
+| T6.1 | DONE | 2026-11-06 | A2 | Spike runtime TFLite (`ai-edge-litert` di Linux PA / `tf.lite.Interpreter` system-site-packages) terdokumentasi di `docs/DEPLOY.md` & `requirements.txt` (`MODEL_BACKEND=tflite`, model 2,36 MB) |
+| T6.2 | READY (Menunggu Akun GitHub User) | 2026-11-06 | A2 | Seluruh artefak produksi (`model/*.tflite`, `model/*.json`, `app/static/reports/*.png`) sudah ter-commit dan `data/`, `Dataset/`, `uploads/`, `instance/` bebas dari git index; siap `git push` |
+| T6.3 | READY (Menunggu Akun PA User) | 2026-11-06 | A2 | Konfigurasi WSGI, virtualenv `--system-site-packages`, static mapping `/static/`, dan Force HTTPS siap di `docs/DEPLOY.md` §3 |
+| T6.4 | READY (Menunggu Akun PA User) | 2026-11-06 | A2 | Checklist smoke test online & kesehatan `/api/health` siap di `docs/DEPLOY.md` §4 |
+| T6.5 | READY (Menunggu Akun PA User) | 2026-11-06 | A2 | Perintah daily scheduled task `flask --app wsgi purge-unsaved && ... purge-orphans` siap di `docs/DEPLOY.md` §5 |
+| T6.6 | DONE | 2026-11-06 | A2 | Prosedur update (`git pull` -> `reload`), ganti model, perpanjangan 3 bulanan PA, & troubleshooting lengkap di `docs/DEPLOY.md` §6 |
