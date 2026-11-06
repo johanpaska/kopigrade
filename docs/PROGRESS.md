@@ -19,3 +19,4 @@
 | T2.8 | DONE | 2026-11-06 | A1 | `notebooks/training_cnn.ipynb` tersimpan lengkap beserta output eksekusi dan grafik EDA/kurva/confusion matrix |
 | T3.1 | DONE | 2026-11-06 | A2 | `pytest tests/test_routes.py::test_app_starts` PASSED; `create_app`, `app/config.py`, dan `wsgi.py` berjalan (`GET /` 200 OK) |
 | T3.2 | DONE | 2026-11-06 | A2 | `pytest tests/test_predictor.py` 4 passed; singleton TFLite/Keras, argmax 10 citra test identik 100%, RGBA/EXIF aman, waktu < 10 ms |
+| T3.3 | DONE | 2026-11-06 | A2 | `pytest tests/test_database.py` 3 passed; CRUD, filter, pagination, purge_unsaved, dan semua query memakai parameter binding (`?`) |
