@@ -1,0 +1,10 @@
+{
+  "n_test": 1200,
+  "argmax_agreement": 1.0,
+  "max_probability_abs_diff": 4.0531158447265625e-06,
+  "mean_probability_abs_diff": 7.386269373910181e-08,
+  "keras_test_accuracy": 0.9583,
+  "tflite_test_accuracy": 0.9583,
+  "tflite_size_bytes": 2469980,
+  "status": "PASS"
+}

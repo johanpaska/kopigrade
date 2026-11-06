@@ -1,0 +1,86 @@
+{
+  "model_name": "KopiGrade Custom CNN",
+  "version": "1.0.0-s2",
+  "variant": "S2",
+  "architecture_name": "kopigrade_cnn_S2",
+  "pretrained": false,
+  "weights_initialization": "he_normal (random from scratch)",
+  "input_size": [
+    128,
+    128,
+    3
+  ],
+  "classes": [
+    "premium",
+    "longberry",
+    "peaberry",
+    "defect"
+  ],
+  "total_params": 617700,
+  "trainable_params": 616292,
+  "keras_size_bytes": 7536650,
+  "tflite_size_bytes": 2469980,
+  "tflite_size_mb": 2.36,
+  "dataset": {
+    "name": "USK-Coffee Dataset (Multi-class Green Arabica Coffee Bean Dataset)",
+    "splits": {
+      "train": 5599,
+      "val": 1200,
+      "test": 1200,
+      "total": 7999
+    },
+    "resolution_original": "256x256 RGB",
+    "resolution_model": "128x128 RGB"
+  },
+  "training": {
+    "best_epoch": 44,
+    "epochs_ran": 50,
+    "batch_size": 32,
+    "initial_learning_rate": 0.001,
+    "augment": false,
+    "best_val_accuracy": 0.950833,
+    "best_val_loss": 0.134537,
+    "trained_at_utc": "2026-11-06T12:02:44.053004+00:00",
+    "tensorflow_version": "2.21.0",
+    "keras_version": "3.15.1"
+  },
+  "test_metrics": {
+    "n_test": 1200,
+    "accuracy": 0.9583,
+    "macro_precision": 0.9587,
+    "macro_recall": 0.9583,
+    "macro_f1": 0.9581,
+    "per_class": {
+      "premium": {
+        "name": "Premium",
+        "precision": 0.95,
+        "recall": 0.95,
+        "f1_score": 0.95,
+        "support": 300
+      },
+      "longberry": {
+        "name": "Longberry",
+        "precision": 0.9582,
+        "recall": 0.9933,
+        "f1_score": 0.9755,
+        "support": 300
+      },
+      "peaberry": {
+        "name": "Peaberry",
+        "precision": 0.9482,
+        "recall": 0.9767,
+        "f1_score": 0.9622,
+        "support": 300
+      },
+      "defect": {
+        "name": "Defect",
+        "precision": 0.9786,
+        "recall": 0.9133,
+        "f1_score": 0.9448,
+        "support": 300
+      }
+    },
+    "status": "PASS"
+  },
+  "exported_at_utc": "2026-11-06T13:03:34.365931+00:00"
+}

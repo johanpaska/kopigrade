@@ -1,0 +1,34 @@
+[
+  {
+    "index": 0,
+    "key": "premium",
+    "name": "Premium",
+    "mutu": 1,
+    "description": "Biji pipih (flat bean) utuh dengan ukuran, bentuk, dan warna hijau kebiruan yang seragam serta bebas dari cacat fisik.",
+    "recommendation": "Siap diproses sebagai lot utama grade tinggi (specialty/premium). Simpan pada kelembapan ruang yang terjaga."
+  },
+  {
+    "index": 1,
+    "key": "longberry",
+    "name": "Longberry",
+    "mutu": 2,
+    "description": "Biji kopi berbentuk memanjang dan lonjong dengan ukuran lebih besar serta warna hijau muda yang khas.",
+    "recommendation": "Pisahkan sebagai lot varietas khusus (Longberry specialty) agar profil sangrai merata dan nilai jual optimal."
+  },
+  {
+    "index": 2,
+    "key": "peaberry",
+    "name": "Peaberry",
+    "mutu": 3,
+    "description": "Biji tunggal (kopi lanang) berbentuk bulat lonjong dan padat tanpa sisi pipih akibat pembuahan satu biji di dalam buah ceri.",
+    "recommendation": "Sortir terpisah sebagai lot Peaberry khusus karena karakteristik bentuk bulat membutuhkan profil sangrai tersendiri dan bernilai jual premium."
+  },
+  {
+    "index": 3,
+    "key": "defect",
+    "name": "Defect",
+    "mutu": 4,
+    "description": "Biji kopi cacat fisik seperti pecah, hitam, asam, berjamur, keriput, atau berlubang akibat serangan serangga.",
+    "recommendation": "Sebaiknya disortir dan dipisahkan dari lot utama agar tidak menurunkan grade mutu dan cita rasa hasil seduhan."
+  }
+]
