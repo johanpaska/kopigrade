@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class, chip_filter %}
+
+{% block content %}
+<div class="page-riwayat" data-name="3. Riwayat">
+  <header class="page-header" data-name="Header">
+    <h1 class="page-title">Riwayat</h1>
+    <p class="page-subtitle">Hasil klasifikasi yang sudah tersimpan.</p>
+  </header>
+
+  <div class="filter-row" data-name="Filter" role="region" aria-label="Filter kelas mutu">
+    {% for f in filters %}
+      {{ chip_filter(f.key, f.name, f.active) }}
+    {% endfor %}
+  </div>
+
+  {% if items %}
+    <div class="riwayat-list" data-name="Daftar">
+      {% for item in items %}
+        <a href="{{ item.detail_url }}" class="history-item" data-name="Item {{ item.label_name }}">
+          <div class="history-item__thumb" data-name="Thumbnail">
+            {% if item.use_bean_placeholder %}
+              <div class="bean-box bean-box--34">
+                <div class="bean-rotate">
+                  <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}"
+                       alt=""
+                       width="17.68"
+                       height="25.8403">
+                </div>
+              </div>
+            {% else %}
+              <img src="{{ item.thumb_url }}"
+                   alt=""
+                   width="56"
+                   height="56"
+                   loading="lazy"
+                   class="history-item__thumb-img"
+                   onerror="this.style.display='none'; this.nextElementSibling.removeAttribute('hidden');">
+              <div class="bean-box bean-box--34" hidden>
+                <div class="bean-rotate">
+                  <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}"
+                       alt=""
+                       width="17.68"
+                       height="25.8403">
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="history-item__body" data-name="Teks">
+            <p class="history-item__title">{{ item.label_name }}</p>
+            <div class="history-item__meta">
+              <p>{{ item.created_wib }}</p>
+              <p>Yakin {{ item.confidence_text }}</p>
+            </div>
+          </div>
+
+          {{ chip_class(item.label_key, item.label_name) }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if has_more %}
+      <div class="riwayat-more">
+        <a href="{{ url_for('main.riwayat_page', kelas=active_kelas, page=page + 1) if active_kelas else url_for('main.riwayat_page', page=page + 1) }}"
+           class="btn btn--secondary">
+          Muat lebih banyak
+        </a>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state__circle">
+        <div class="bean-box bean-box--34">
+          <div class="bean-rotate">
+            <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}"
+                 alt=""
+                 width="17.68"
+                 height="25.8403">
+          </div>
+        </div>
+      </div>
+      {% if active_kelas_name %}
+        <p class="empty-state__title">Belum ada hasil {{ active_kelas_name }}</p>
+        <p class="empty-state__desc">Belum ada hasil klasifikasi kelas {{ active_kelas_name }} yang disimpan.</p>
+      {% else %}
+        <p class="empty-state__title">Belum ada riwayat</p>
+        <p class="empty-state__desc">Hasil yang kamu simpan akan muncul di sini.</p>
+      {% endif %}
+      <a href="{{ url_for('main.scan_page') }}" class="btn btn--primary">Mulai scan</a>
+    </div>
+  {% endif %}
+
+  <div class="flex-spacer"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/riwayat.js') }}" defer></script>
+{% endblock %}
