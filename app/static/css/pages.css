@@ -1,0 +1,523 @@
+/* Halaman-halaman KopiGrade (T4.3, T4.6, T4.7, T4.8, T4.9) */
+
+/* ==========================================================================
+   Layar 1: Scan (.page-scan) - sesuai Figma node 3:6
+   ========================================================================== */
+.page-scan {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.scan-viewfinder-wrap {
+  padding: 8px var(--space-page) 0 var(--space-page);
+  width: 100%;
+}
+
+.scan-viewfinder {
+  width: 100%;
+  height: 380px;
+  background-color: var(--color-dark);
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scan-viewfinder__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.scan-viewfinder__video[hidden] {
+  display: none !important;
+}
+
+.scan-viewfinder__placeholder {
+  position: absolute;
+  top: 135px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.scan-viewfinder__placeholder[hidden] {
+  display: none !important;
+}
+
+.scan-viewfinder__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.scan-viewfinder__frame img {
+  width: 100%;
+  height: 100%;
+}
+
+.scan-viewfinder__status {
+  position: absolute;
+  top: 316px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+  color: #ffffff;
+  opacity: 0.85;
+  white-space: nowrap;
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scan-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(27, 31, 28, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 10;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scan-loading-overlay[hidden] {
+  display: none !important;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scan-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px var(--space-page) 16px var(--space-page);
+  width: 100%;
+}
+
+/* ==========================================================================
+   Layar 2: Hasil (.page-hasil) - sesuai Figma node 3:47 + F-04 & F-05
+   ========================================================================== */
+.page-hasil {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.hasil-photo-wrap {
+  padding: 4px var(--space-page) 0 var(--space-page);
+  width: 100%;
+}
+
+.hasil-photo-box {
+  width: 100%;
+  height: 170px;
+  background-color: var(--color-dark);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hasil-photo-box__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hasil-photo-box__caption {
+  font-size: 12px;
+  font-weight: 400;
+  color: #ffffff;
+  opacity: 0.85;
+}
+
+.hasil-banner-wrap {
+  padding: 12px var(--space-page) 0 var(--space-page);
+  width: 100%;
+}
+
+.banner-low-confidence {
+  background-color: #f6e8cf;
+  color: #7a4b0b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  border-radius: var(--radius-btn);
+  padding: 12px;
+  width: 100%;
+}
+
+.hasil-card-wrap {
+  padding: 16px var(--space-page) 0 var(--space-page);
+  width: 100%;
+}
+
+.hasil-card-wrap--secondary {
+  padding-top: 12px;
+}
+
+.hasil-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.hasil-class-title {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: normal;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.hasil-info-desc {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.hasil-info-rec {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.hasil-model-caption {
+  padding: 12px var(--space-page) 12px var(--space-page);
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.hasil-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px var(--space-page) 28px var(--space-page);
+  width: 100%;
+}
+
+.hasil-actions form {
+  width: 100%;
+}
+
+.hasil-delete-form {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.btn-link-danger {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a2c16;
+  padding: 8px 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.btn-link-danger:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Layar 3: Riwayat (.page-riwayat) - sesuai Figma node 3:97
+   ========================================================================== */
+.page-riwayat {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.riwayat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--space-page) 20px var(--space-page);
+  width: 100%;
+}
+
+.riwayat-more {
+  padding: 4px var(--space-page) 24px var(--space-page);
+  width: 100%;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px var(--space-page) 32px var(--space-page);
+  width: 100%;
+}
+
+.empty-state__circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: var(--color-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.empty-state__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.empty-state__desc {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Layar 4: Panduan (.page-panduan) - §2.5
+   ========================================================================== */
+.page-panduan {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.panduan-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px var(--space-page) 24px var(--space-page);
+  width: 100%;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.numbered-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.class-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.class-guide-item {
+  display: flex;
+   flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.class-guide-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.class-guide-item__desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.metric-box {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-box__val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.metric-box__lbl {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.cm-preview-btn {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.cm-preview-btn img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-member {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.team-member__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.team-member__role {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.zoom-dialog {
+  border: none;
+  padding: 16px;
+  background: transparent;
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+}
+
+.zoom-dialog::backdrop {
+  background-color: rgba(27, 31, 28, 0.8);
+}
+
+.zoom-dialog__panel {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zoom-dialog__panel img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   Halaman Error 404/413/500 (.page-error) - §2.5 & T4.9
+   ========================================================================== */
+.page-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1 0 auto;
+  padding: 40px var(--space-page);
+  gap: 14px;
+}
+
+.page-error__code {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.page-error__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.page-error__msg {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  margin-bottom: 10px;
+}

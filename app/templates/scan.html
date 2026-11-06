@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-scan" data-name="1. Scan">
+  <header class="page-header" data-name="Header">
+    <h1 class="page-title">Periksa mutu biji kopi</h1>
+    <p class="page-subtitle">Foto biji kopi arabika di latar polos dengan cahaya merata.</p>
+  </header>
+
+  <form id="scan-form"
+        action="{{ url_for('main.predict_form') }}"
+        method="post"
+        enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file"
+           id="image-input"
+           name="image"
+           accept="image/jpeg,image/png,image/webp"
+           class="sr-only">
+
+    <div class="scan-viewfinder-wrap" data-name="Viewfinder wrap">
+      <div class="scan-viewfinder" data-name="Viewfinder">
+        <video id="camera-video"
+               class="scan-viewfinder__video"
+               playsinline
+               muted
+               autoplay
+               hidden></video>
+        <canvas id="camera-canvas" hidden></canvas>
+
+        <div id="camera-placeholder" class="scan-viewfinder__placeholder" data-name="Biji kopi">
+          <div class="bean-box bean-box--110">
+            <div class="bean-rotate">
+              <img src="{{ url_for('static', filename='img/bean.svg') }}"
+                   alt=""
+                   width="57.2"
+                   height="83.6011">
+            </div>
+          </div>
+        </div>
+
+        <div class="scan-viewfinder__frame" data-name="Bingkai">
+          <img src="{{ url_for('static', filename='img/viewfinder-frame.svg') }}"
+               alt=""
+               width="342"
+               height="380">
+        </div>
+
+        <p id="camera-status" class="scan-viewfinder__status">[Pratinjau kamera]</p>
+
+        <div id="scan-loading"
+             class="scan-loading-overlay"
+             role="status"
+             aria-live="polite"
+             aria-busy="false"
+             hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Menganalisis…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scan-controls" data-name="Kontrol kamera">
+      <label for="image-input" id="btn-gallery" class="btn btn--secondary btn--compact" role="button" tabindex="0">
+        Galeri
+      </label>
+
+      <button type="submit" id="btn-shutter" class="shutter-btn" aria-label="Ambil foto">
+        <img src="{{ url_for('static', filename='img/shutter.svg') }}"
+             alt=""
+             width="76"
+             height="76">
+      </button>
+
+      <button type="button" id="btn-tips" class="btn btn--secondary btn--compact">
+        Tips
+      </button>
+    </div>
+  </form>
+
+  <div class="flex-spacer"></div>
+</div>
+
+{% include 'partials/tips_sheet.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scan.js') }}" defer></script>
+{% endblock %}
