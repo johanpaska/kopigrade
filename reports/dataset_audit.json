@@ -1,0 +1,33 @@
+{
+  "counts_before": {
+    "premium": 2000,
+    "longberry": 2000,
+    "peaberry": 2000,
+    "defect": 2000
+  },
+  "total_before": 8000,
+  "counts_after": {
+    "premium": 2000,
+    "longberry": 2000,
+    "peaberry": 2000,
+    "defect": 2000
+  },
+  "total_after": 8000,
+  "corrupt_count": 0,
+  "corrupt_files": [],
+  "within_class_duplicate_groups": 0,
+  "within_class_duplicates_removed": 0,
+  "within_class_duplicates": [],
+  "cross_class_duplicate_groups": 0,
+  "cross_class_duplicates_removed": 0,
+  "cross_class_duplicates": [],
+  "formats": {
+    "JPEG": 8000
+  },
+  "color_modes": {
+    "RGB": 8000
+  },
+  "resolutions": {
+    "256x256": 8000
+  }
+}

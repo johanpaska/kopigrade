@@ -6,3 +6,4 @@
 | T0.2 | DONE | 2026-11-06 | A2 | `.venv` Python 3.12 siap; `TF: 2.21.0 Flask: 3.1.3 PIL: 12.2.0 sklearn: 1.9.0` |
 | T0.3 | DONE | 2026-11-06 | A2 | `from src.config import CLASSES` -> `['premium', 'longberry', 'peaberry', 'defect']` |
 | T1.1 | DONE | 2026-11-06 | A1 | USK-Coffee diekstrak ke `data/raw/usk-coffee/`: defect=2000, longberry=2000, peaberry=2000, premium=2000 (total 8000); split bawaan digabung per kelas |
+| T1.2 | DONE | 2026-11-06 | A1 | `python -m src.prepare_data audit`: 8000 valid (256x256 RGB), korup=0, duplikat=0 (`reports/dataset_audit.json`) |
