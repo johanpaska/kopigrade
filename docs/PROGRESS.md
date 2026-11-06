@@ -8,3 +8,4 @@
 | T1.1 | DONE | 2026-11-06 | A1 | USK-Coffee diekstrak ke `data/raw/usk-coffee/`: defect=2000, longberry=2000, peaberry=2000, premium=2000 (total 8000); split bawaan digabung per kelas |
 | T1.2 | DONE | 2026-11-06 | A1 | `python -m src.prepare_data audit`: 8000 valid (256x256 RGB), korup=0, duplikat=0 (`reports/dataset_audit.json`) |
 | T1.3 | DONE | 2026-11-06 | A1 | `process` & `split`: 7999 unik 128x128 PNG (train=5599 [70%], val=1200 [15%], test=1200 [15%]), kebocoran SHA-1=0; `pytest tests/test_preprocess.py` 5 passed |
+| T1.4 | DONE | 2026-11-06 | A1 | `python -m src.eda`: menghasilkan `reports/class_distribution.png`, `reports/sample_grid.png`, dan `reports/dataset_stats.json` (160 dpi, label terbaca jelas) |
