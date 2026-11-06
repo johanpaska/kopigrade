@@ -46,3 +46,6 @@
 | T6.4 | READY (Menunggu Akun PA User) | 2026-11-06 | A2 | Checklist smoke test online & kesehatan `/api/health` siap di `docs/DEPLOY.md` §4 |
 | T6.5 | READY (Menunggu Akun PA User) | 2026-11-06 | A2 | Perintah daily scheduled task `flask --app wsgi purge-unsaved && ... purge-orphans` siap di `docs/DEPLOY.md` §5 |
 | T6.6 | DONE | 2026-11-06 | A2 | Prosedur update (`git pull` -> `reload`), ganti model, perpanjangan 3 bulanan PA, & troubleshooting lengkap di `docs/DEPLOY.md` §6 |
+| T7.1 | DONE | 2026-11-06 | Semua | `README.md` lengkap (deskripsi, screenshot 4 layar, fitur, tech stack, arsitektur CNN, metrik 95,83%, cara jalan lokal & training ulang, tim, sitasi, pernyataan tanpa pretrained) |
+| T7.2 | DONE | 2026-11-06 | Semua | `docs/CONTRIBUTION.md` berisi pemetaan lengkap anggota (A1, A2, A3) → task ID → file utama → hash commit Git |
+| T7.3 | DONE | 2026-11-06 | Semua | `docs/trello/TRELLO_BOARD.md` & `docs/trello/trello_cards_import.csv` berisi pemetaan Sprint 1–5, kartu Trello, checklist acceptance criteria, & referensi lampiran |
