@@ -17,3 +17,4 @@
 | T2.6 | DONE | 2026-11-06 | A1 | Evaluasi test set (n=1200, S2): **Accuracy = 95,83%**, **Macro F1 = 0,9581** (Premium F1=0,9500, Longberry F1=0,9755, Peaberry F1=0,9622, Defect F1=0,9448) -> **PASS** (`reports/confusion_matrix.png`, `classification_report.md`, `test_metrics.json`, `misclassified_grid.png`) |
 | T2.7 | DONE | 2026-11-06 | A1 | `python -m src.export --verify`: `coffee_cnn.tflite` (2,36 MB), argmax agreement **100,00%** (1200/1200), max diff `4,05e-6`, `labels.json`, `model_card.json`, `export_parity.json` -> **PASS** |
 | T2.8 | DONE | 2026-11-06 | A1 | `notebooks/training_cnn.ipynb` tersimpan lengkap beserta output eksekusi dan grafik EDA/kurva/confusion matrix |
+| T3.1 | DONE | 2026-11-06 | A2 | `pytest tests/test_routes.py::test_app_starts` PASSED; `create_app`, `app/config.py`, dan `wsgi.py` berjalan (`GET /` 200 OK) |
