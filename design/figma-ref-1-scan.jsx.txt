@@ -1,0 +1,33 @@
+// Figma reference (React+Tailwind) for frame "1. Scan" (node 3:6). Reference only, convert to Flask/Jinja + plain CSS.
+// Assets: bean.svg (Group), viewfinder-frame.svg (Bingkai), shutter.svg (Tombol shutter),
+//         tab-scan-active.svg, tab-riwayat-inactive.svg, tab-panduan-inactive.svg
+
+<div bg-[#f4f5f2] flex-col size-full  data-name="1. Scan">
+  <div Header: flex-col gap-6 pt-28 pb-12 px-24>
+    <p Plus Jakarta Sans ExtraBold 24px #1b1f1c>Periksa mutu biji kopi</p>
+    <p Plus Jakarta Sans Regular 14px line-height 1.5 #5a615c>Foto biji kopi arabika di latar polos dengan cahaya merata.</p>
+  </div>
+  <div Viewfinder wrap: pt-8 px-24>
+    <div Viewfinder: bg-[#1b1f1c] h-380 rounded-24 overflow-clip relative flex-1>
+      <div Biji kopi: absolute left-116 top-135 size-110 (centered)>
+        img bean.svg, inner box inset 4.09% 8.48%, rotated -30deg
+      </div>
+      <div Bingkai: absolute inset 0, 342x380> img viewfinder-frame.svg (4 white corner brackets 36x36 at 20px from edges)</div>
+      <p absolute left-120 top-316 12px white opacity-85 Regular nowrap>[Pratinjau kamera]</p>
+    </div>
+  </div>
+  <div Kontrol kamera: flex items-center justify-between pt-28 px-24>
+    <Button/Secondary w-96 h-52 bg-white border-1.5 #1f4d3a rounded-14, text Bold 16px #1f4d3a>Galeri</Button>
+    <div Tombol shutter size-76> img shutter.svg</div>
+    <Button/Secondary w-96 h-52 ...>Tips</Button>
+  </div>
+  <div Spacer flex-1 />
+  <div Tab bar: bg-white border-t #dde1dc pt-8 pb-16 px-8 flex>
+    <Tab flex-1 h-52 flex-col gap-4 center> icon 22x22 tab-scan-active.svg, label SemiBold 12px #1f4d3a "Scan"</Tab>
+    <Tab> icon tab-riwayat-inactive.svg, label SemiBold 12px #5a615c "Riwayat"</Tab>
+    <Tab> icon tab-panduan-inactive.svg, label SemiBold 12px #5a615c "Panduan"</Tab>
+  </div>
+</div>
+
+// Components: Button/Primary = bg #1f4d3a, h-52, rounded-14, text white Bold 16px, w-full (342)
+//             Button/Secondary = bg white, border 1.5px #1f4d3a, h-52, rounded-14, text #1f4d3a Bold 16px

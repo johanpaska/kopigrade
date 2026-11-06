@@ -1,0 +1,129 @@
+const imgFrame = "https://www.figma.com/api/mcp/asset/e1e146f9-c1c8-4f74-abf1-79f8d934501b.svg";
+const imgGroup = "https://www.figma.com/api/mcp/asset/b51ce0cb-1b23-4521-9caf-e44278a903ec.svg";
+
+export default function Component2Hasil() {
+  return (
+    <div className="bg-[#f4f5f2] content-stretch flex flex-col items-start relative size-full" data-node-id="3:47" data-name="2. Hasil">
+      <div className="content-stretch flex gap-[12px] items-center overflow-clip pb-[12px] pt-[28px] px-[24px] relative shrink-0 w-full" data-node-id="3:48" data-name="Header">
+        <div className="bg-white content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[44px]" data-node-id="3:49" data-name="Tombol kembali">
+          <div className="relative shrink-0 size-[22px]" data-node-id="3:50" data-name="Frame">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame} />
+          </div>
+        </div>
+        <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[20px] whitespace-nowrap" data-node-id="3:52">
+          Hasil klasifikasi
+        </p>
+      </div>
+      <div className="content-stretch flex items-start overflow-clip pt-[4px] px-[24px] relative shrink-0 w-full" data-node-id="3:53" data-name="Foto wrap">
+        <div className="bg-[#1b1f1c] content-stretch flex flex-[1_0_0] flex-col gap-[6px] h-[170px] items-center justify-center min-w-px overflow-clip relative rounded-[20px]" data-node-id="3:54" data-name="Foto dianalisis">
+          <div className="overflow-clip relative shrink-0 size-[80px]" data-node-id="3:55" data-name="Biji kopi">
+            <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:56" style={{ containerType: "size" }}>
+              <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                <div className="relative size-full" data-name="Group">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[normal] opacity-85 relative shrink-0 text-[12px] text-white whitespace-nowrap" data-node-id="3:59">
+            [Foto yang dianalisis]
+          </p>
+        </div>
+      </div>
+      <div className="content-stretch flex items-start overflow-clip pt-[16px] px-[24px] relative shrink-0 w-full" data-node-id="3:60" data-name="Kartu wrap">
+        <div className="bg-white content-stretch flex flex-[1_0_0] flex-col gap-[12px] items-start min-w-px overflow-clip p-[20px] relative rounded-[20px]" data-node-id="3:61" data-name="Kartu hasil">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[normal] relative shrink-0 text-[#5a615c] text-[13px] whitespace-nowrap" data-node-id="3:62">
+            Prediksi mutu
+          </p>
+          <div className="content-stretch flex items-center justify-between overflow-clip relative shrink-0 w-full" data-node-id="3:63" data-name="Hasil utama">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:ExtraBold'] font-extrabold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[40px] whitespace-nowrap" data-node-id="3:64">
+              Mutu 1
+            </p>
+            <div className="bg-[#ddebe3] content-stretch flex items-center justify-center overflow-clip px-[12px] py-[8px] relative rounded-[20px] shrink-0" data-node-id="3:65" data-name="Chip keyakinan">
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[14px] whitespace-nowrap" data-node-id="3:66">
+                Yakin 92,4%
+              </p>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[12px] items-start overflow-clip relative shrink-0 w-full" data-node-id="3:67" data-name="Probabilitas">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[normal] relative shrink-0 text-[#5a615c] text-[13px] whitespace-nowrap" data-node-id="3:68">
+              Probabilitas tiap kelas
+            </p>
+            <div className="content-stretch flex gap-[12px] items-center overflow-clip relative shrink-0 w-full" data-node-id="3:69" data-name="Baris Mutu 1">
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] w-[58px]" data-node-id="3:70">
+                Mutu 1
+              </p>
+              <div className="bg-[#e3e6e1] h-[10px] overflow-clip relative rounded-[5px] shrink-0 w-[168px]" data-node-id="3:71" data-name="Track">
+                <div className="absolute bg-[#1f4d3a] h-[10px] left-0 rounded-[5px] top-0 w-[155.232px]" data-node-id="3:72" data-name="Isi" />
+              </div>
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] text-right w-[52px]" data-node-id="3:73">
+                92,4%
+              </p>
+            </div>
+            <div className="content-stretch flex gap-[12px] items-center overflow-clip relative shrink-0 w-full" data-node-id="3:74" data-name="Baris Mutu 2">
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] w-[58px]" data-node-id="3:75">
+                Mutu 2
+              </p>
+              <div className="bg-[#e3e6e1] h-[10px] overflow-clip relative rounded-[5px] shrink-0 w-[168px]" data-node-id="3:76" data-name="Track">
+                <div className="absolute bg-[#8e968f] h-[10px] left-0 rounded-[5px] top-0 w-[8.568px]" data-node-id="3:77" data-name="Isi" />
+              </div>
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] text-right w-[52px]" data-node-id="3:78">
+                5,1%
+              </p>
+            </div>
+            <div className="content-stretch flex gap-[12px] items-center overflow-clip relative shrink-0 w-full" data-node-id="3:79" data-name="Baris Mutu 3">
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] w-[58px]" data-node-id="3:80">
+                Mutu 3
+              </p>
+              <div className="bg-[#e3e6e1] h-[10px] overflow-clip relative rounded-[5px] shrink-0 w-[168px]" data-node-id="3:81" data-name="Track">
+                <div className="absolute bg-[#8e968f] h-[10px] left-0 rounded-[5px] top-0 w-[3.192px]" data-node-id="3:82" data-name="Isi" />
+              </div>
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] text-right w-[52px]" data-node-id="3:83">
+                1,9%
+              </p>
+            </div>
+            <div className="content-stretch flex gap-[12px] items-center overflow-clip relative shrink-0 w-full" data-node-id="3:84" data-name="Baris Mutu 4">
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Regular'] font-normal h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] w-[58px]" data-node-id="3:85">
+                Mutu 4
+              </p>
+              <div className="bg-[#e3e6e1] h-[10px] overflow-clip relative rounded-[5px] shrink-0 w-[168px]" data-node-id="3:86" data-name="Track">
+                <div className="absolute bg-[#8e968f] h-[10px] left-0 rounded-[5px] top-0 w-[2px]" data-node-id="3:87" data-name="Isi" />
+              </div>
+              <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold h-[18px] leading-[normal] relative shrink-0 text-[#1b1f1c] text-[14px] text-right w-[52px]" data-node-id="3:88">
+                0,6%
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="content-stretch flex items-start overflow-clip pt-[12px] px-[24px] relative shrink-0 w-full" data-node-id="3:89" data-name="Keterangan model">
+        <p className="[word-break:break-word] flex-[1_0_0] font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[normal] min-w-px relative text-[#5a615c] text-[12px] text-center" data-node-id="3:90">
+          Model CNN kustom · input 128×128
+        </p>
+      </div>
+      <div className="flex-[1_0_0] min-h-px relative w-full" data-node-id="3:91" data-name="Spacer" />
+      <div className="content-stretch flex flex-col gap-[10px] items-start overflow-clip pb-[28px] px-[24px] relative shrink-0 w-full" data-node-id="3:92" data-name="Aksi">
+        <div className="bg-[#1f4d3a] content-stretch flex h-[52px] items-center justify-center relative rounded-[14px] shrink-0 w-full" data-node-id="3:93" data-name="Button/Primary">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[16px] text-white whitespace-nowrap" data-node-id="I3:93;3:3">
+            Simpan ke riwayat
+          </p>
+        </div>
+        <div className="bg-white border-[#1f4d3a] border-[1.5px] border-solid content-stretch flex h-[52px] items-center justify-center relative rounded-[14px] shrink-0 w-full" data-node-id="3:95" data-name="Button/Secondary">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[16px] whitespace-nowrap" data-node-id="I3:95;3:5">
+            Scan ulang
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+The generated code contains image and SVG URL constants, e.g. const image = 'https://www.figma.com/api/mcp/asset/550e8400-e29b-41d4-a716-446655440000.png'. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.
+[Resource offloaded to file:///C:/Users/Lenovo/.gemini/antigravity/brain/ee98a093-b383-4157-8a27-e846f2d5a91c/.system_generated/steps/41/media_0.png]

@@ -1,0 +1,242 @@
+const imgGroup = "https://www.figma.com/api/mcp/asset/5a724c4b-e812-427f-a77e-b1e451484135.svg";
+const imgFrame = "https://www.figma.com/api/mcp/asset/0560f52f-73e1-4a73-93cd-de0c6b5e0087.svg";
+const imgFrame1 = "https://www.figma.com/api/mcp/asset/d74022ef-ca99-4769-b581-36d06d6e10e6.svg";
+const imgFrame2 = "https://www.figma.com/api/mcp/asset/365f81eb-80d4-425a-b146-f56d65692d92.svg";
+
+export default function Component3Riwayat() {
+  return (
+    <div className="bg-[#f4f5f2] content-stretch flex flex-col items-start relative size-full" data-node-id="3:97" data-name="3. Riwayat">
+      <div className="[word-break:break-word] content-stretch flex flex-col gap-[6px] items-start overflow-clip pb-[12px] pt-[28px] px-[24px] relative shrink-0 w-full" data-node-id="3:98" data-name="Header">
+        <p className="font-['Plus_Jakarta_Sans:ExtraBold'] font-extrabold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[24px] w-full" data-node-id="3:99">
+          Riwayat
+        </p>
+        <p className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[1.5] relative shrink-0 text-[#5a615c] text-[14px] w-full" data-node-id="3:100">
+          Hasil klasifikasi yang sudah tersimpan.
+        </p>
+      </div>
+      <div className="content-stretch flex gap-[8px] items-start overflow-clip pb-[12px] pt-[4px] px-[24px] relative shrink-0 w-full" data-node-id="3:101" data-name="Filter">
+        <div className="bg-[#1f4d3a] content-stretch flex h-[44px] items-center justify-center overflow-clip px-[14px] relative rounded-[22px] shrink-0" data-node-id="3:102" data-name="Filter Semua">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[13px] text-white whitespace-nowrap" data-node-id="3:103">
+            Semua
+          </p>
+        </div>
+        <div className="bg-white content-stretch flex h-[44px] items-center justify-center overflow-clip px-[14px] relative rounded-[22px] shrink-0" data-node-id="3:104" data-name="Filter Mutu 1">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[13px] whitespace-nowrap" data-node-id="3:105">
+            Mutu 1
+          </p>
+        </div>
+        <div className="bg-white content-stretch flex h-[44px] items-center justify-center overflow-clip px-[14px] relative rounded-[22px] shrink-0" data-node-id="3:106" data-name="Filter Mutu 2">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[13px] whitespace-nowrap" data-node-id="3:107">
+            Mutu 2
+          </p>
+        </div>
+        <div className="bg-white content-stretch flex h-[44px] items-center justify-center overflow-clip px-[14px] relative rounded-[22px] shrink-0" data-node-id="3:108" data-name="Filter Mutu 3">
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[13px] whitespace-nowrap" data-node-id="3:109">
+            Mutu 3
+          </p>
+        </div>
+      </div>
+      <div className="content-stretch flex flex-col gap-[10px] items-start overflow-clip px-[24px] relative shrink-0 w-full" data-node-id="3:110" data-name="Daftar">
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:111" data-name="Item Mutu 1">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:112" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:113" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:114" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:117" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:118">
+              Mutu 1
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:119">
+              <p className="leading-[1.4] mb-0">5 Nov 2026, 09.14</p>
+              <p className="leading-[1.4]">Yakin 92,4%</p>
+            </div>
+          </div>
+          <div className="bg-[#ddebe3] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:120" data-name="Chip Mutu 1">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[13px] whitespace-nowrap" data-node-id="3:121">
+              Mutu 1
+            </p>
+          </div>
+        </div>
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:122" data-name="Item Mutu 2">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:123" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:124" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:125" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:128" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:129">
+              Mutu 2
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:130">
+              <p className="leading-[1.4] mb-0">5 Nov 2026, 08.52</p>
+              <p className="leading-[1.4]">Yakin 81,0%</p>
+            </div>
+          </div>
+          <div className="bg-[#e8ecd8] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:131" data-name="Chip Mutu 2">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#4b5a12] text-[13px] whitespace-nowrap" data-node-id="3:132">
+              Mutu 2
+            </p>
+          </div>
+        </div>
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:133" data-name="Item Mutu 1">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:134" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:135" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:136" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:139" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:140">
+              Mutu 1
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:141">
+              <p className="leading-[1.4] mb-0">4 Nov 2026, 16.30</p>
+              <p className="leading-[1.4]">Yakin 88,7%</p>
+            </div>
+          </div>
+          <div className="bg-[#ddebe3] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:142" data-name="Chip Mutu 1">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[13px] whitespace-nowrap" data-node-id="3:143">
+              Mutu 1
+            </p>
+          </div>
+        </div>
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:144" data-name="Item Mutu 3">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:145" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:146" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:147" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:150" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:151">
+              Mutu 3
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:152">
+              <p className="leading-[1.4] mb-0">4 Nov 2026, 10.05</p>
+              <p className="leading-[1.4]">Yakin 76,3%</p>
+            </div>
+          </div>
+          <div className="bg-[#f6e8cf] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:153" data-name="Chip Mutu 3">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#7a4b0b] text-[13px] whitespace-nowrap" data-node-id="3:154">
+              Mutu 3
+            </p>
+          </div>
+        </div>
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:155" data-name="Item Mutu 4">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:156" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:157" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:158" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:161" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:162">
+              Mutu 4
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:163">
+              <p className="leading-[1.4] mb-0">3 Nov 2026, 14.21</p>
+              <p className="leading-[1.4]">Yakin 90,2%</p>
+            </div>
+          </div>
+          <div className="bg-[#f4dad3] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:164" data-name="Chip Mutu 4">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#8a2c16] text-[13px] whitespace-nowrap" data-node-id="3:165">
+              Mutu 4
+            </p>
+          </div>
+        </div>
+        <div className="bg-white content-stretch flex gap-[14px] items-center overflow-clip p-[12px] relative rounded-[16px] shrink-0 w-full" data-node-id="3:166" data-name="Item Mutu 2">
+          <div className="bg-[#1b1f1c] content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[56px]" data-node-id="3:167" data-name="Thumbnail">
+            <div className="overflow-clip relative shrink-0 size-[34px]" data-node-id="3:168" data-name="Biji kopi">
+              <div className="absolute flex inset-[4.09%_8.48%] items-center justify-center" data-node-id="3:169" style={{ containerType: "size" }}>
+                <div className="-rotate-30 flex-none h-[hypot(45.7648cqw,71.6831cqh)] w-[hypot(54.2352cqw,-28.3169cqh)]">
+                  <div className="relative size-full" data-name="Group">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px overflow-clip relative whitespace-nowrap" data-node-id="3:172" data-name="Teks">
+            <p className="font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#1b1f1c] text-[15px]" data-node-id="3:173">
+              Mutu 2
+            </p>
+            <div className="font-['Plus_Jakarta_Sans:Regular'] font-normal leading-[0] relative shrink-0 text-[#5a615c] text-[12px]" data-node-id="3:174">
+              <p className="leading-[1.4] mb-0">3 Nov 2026, 09.48</p>
+              <p className="leading-[1.4]">Yakin 79,5%</p>
+            </div>
+          </div>
+          <div className="bg-[#e8ecd8] content-stretch flex items-center justify-center overflow-clip px-[10px] py-[6px] relative rounded-[14px] shrink-0" data-node-id="3:175" data-name="Chip Mutu 2">
+            <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:Bold'] font-bold leading-[normal] relative shrink-0 text-[#4b5a12] text-[13px] whitespace-nowrap" data-node-id="3:176">
+              Mutu 2
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="flex-[1_0_0] min-h-px relative w-full" data-node-id="3:177" data-name="Spacer" />
+      <div className="bg-white border-[#dde1dc] border-solid border-t content-stretch flex items-start overflow-clip pb-[16px] pt-[8px] px-[8px] relative shrink-0 w-full" data-node-id="3:178" data-name="Tab bar">
+        <div className="content-stretch flex flex-[1_0_0] flex-col gap-[4px] h-[52px] items-center justify-center min-w-px overflow-clip relative" data-node-id="3:179" data-name="Tab Scan">
+          <div className="relative shrink-0 size-[22px]" data-node-id="3:180" data-name="Frame">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame} />
+          </div>
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#5a615c] text-[12px] whitespace-nowrap" data-node-id="3:183">
+            Scan
+          </p>
+        </div>
+        <div className="content-stretch flex flex-[1_0_0] flex-col gap-[4px] h-[52px] items-center justify-center min-w-px overflow-clip relative" data-node-id="3:184" data-name="Tab Riwayat">
+          <div className="relative shrink-0 size-[22px]" data-node-id="3:185" data-name="Frame">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame1} />
+          </div>
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#1f4d3a] text-[12px] whitespace-nowrap" data-node-id="3:188">
+            Riwayat
+          </p>
+        </div>
+        <div className="content-stretch flex flex-[1_0_0] flex-col gap-[4px] h-[52px] items-center justify-center min-w-px overflow-clip relative" data-node-id="3:189" data-name="Tab Panduan">
+          <div className="relative shrink-0 size-[22px]" data-node-id="3:190" data-name="Frame">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame2} />
+          </div>
+          <p className="[word-break:break-word] font-['Plus_Jakarta_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#5a615c] text-[12px] whitespace-nowrap" data-node-id="3:193">
+            Panduan
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+The generated code contains image and SVG URL constants, e.g. const image = 'https://www.figma.com/api/mcp/asset/550e8400-e29b-41d4-a716-446655440000.png'. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.
+[Resource offloaded to file:///C:/Users/Lenovo/.gemini/antigravity/brain/ee98a093-b383-4157-8a27-e846f2d5a91c/.system_generated/steps/42/media_0.png]

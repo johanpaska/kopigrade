@@ -1,0 +1,30 @@
+# Data & datasets
+data/
+Dataset/
+
+# Trained model weights in experiments (keep csv/json logs)
+experiments/**/*.keras
+experiments/**/*.h5
+
+# Runtime directories
+instance/
+uploads/
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables & OS files
+.env
+.DS_Store
+Thumbs.db
