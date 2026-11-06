@@ -1,0 +1,101 @@
+{
+  "model_variant": "S2",
+  "n_test": 1200,
+  "accuracy": 0.9583,
+  "macro_precision": 0.9587,
+  "macro_recall": 0.9583,
+  "macro_f1": 0.9581,
+  "weighted_f1": 0.9581,
+  "per_class": {
+    "premium": {
+      "name": "Premium",
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1_score": 0.95,
+      "support": 300
+    },
+    "longberry": {
+      "name": "Longberry",
+      "precision": 0.9582,
+      "recall": 0.9933,
+      "f1_score": 0.9755,
+      "support": 300
+    },
+    "peaberry": {
+      "name": "Peaberry",
+      "precision": 0.9482,
+      "recall": 0.9767,
+      "f1_score": 0.9622,
+      "support": 300
+    },
+    "defect": {
+      "name": "Defect",
+      "precision": 0.9786,
+      "recall": 0.9133,
+      "f1_score": 0.9448,
+      "support": 300
+    }
+  },
+  "confusion_matrix": [
+    [
+      285,
+      6,
+      4,
+      5
+    ],
+    [
+      2,
+      298,
+      0,
+      0
+    ],
+    [
+      6,
+      0,
+      293,
+      1
+    ],
+    [
+      7,
+      7,
+      12,
+      274
+    ]
+  ],
+  "targets": {
+    "accuracy_gte_0.85": true,
+    "macro_f1_gte_0.85": true,
+    "per_class_f1_gte_0.80": true,
+    "status": "PASS"
+  },
+  "scenarios_comparison": [
+    {
+      "variant": "S1",
+      "params": 4288196,
+      "augment": false,
+      "best_val_acc": 0.8492,
+      "test_accuracy": 0.8625,
+      "test_macro_f1": 0.8624,
+      "selected": false
+    },
+    {
+      "variant": "S2",
+      "params": 617700,
+      "augment": false,
+      "best_val_acc": 0.9508,
+      "test_accuracy": 0.9583,
+      "test_macro_f1": 0.9581,
+      "selected": true
+    },
+    {
+      "variant": "S3",
+      "params": 617700,
+      "augment": true,
+      "best_val_acc": 0.8675,
+      "test_accuracy": 0.8792,
+      "test_macro_f1": 0.8797,
+      "selected": false
+    }
+  ],
+  "timestamp_utc": "2026-11-06T12:38:02.051397+00:00"
+}
