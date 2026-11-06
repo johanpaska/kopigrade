@@ -9,3 +9,4 @@
 | T1.2 | DONE | 2026-11-06 | A1 | `python -m src.prepare_data audit`: 8000 valid (256x256 RGB), korup=0, duplikat=0 (`reports/dataset_audit.json`) |
 | T1.3 | DONE | 2026-11-06 | A1 | `process` & `split`: 7999 unik 128x128 PNG (train=5599 [70%], val=1200 [15%], test=1200 [15%]), kebocoran SHA-1=0; `pytest tests/test_preprocess.py` 5 passed |
 | T1.4 | DONE | 2026-11-06 | A1 | `python -m src.eda`: menghasilkan `reports/class_distribution.png`, `reports/sample_grid.png`, dan `reports/dataset_stats.json` (160 dpi, label terbaca jelas) |
+| T2.1 | DONE | 2026-11-06 | A1 | `python -m src.data --check`: batch `(32, 128, 128, 3)` float32 `[0, 1]`, one-hot `(32, 4)`, val deterministik OK, `reports/augmentation_preview.png` tersimpan |
