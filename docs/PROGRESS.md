@@ -11,3 +11,4 @@
 | T1.4 | DONE | 2026-11-06 | A1 | `python -m src.eda`: menghasilkan `reports/class_distribution.png`, `reports/sample_grid.png`, dan `reports/dataset_stats.json` (160 dpi, label terbaca jelas) |
 | T2.1 | DONE | 2026-11-06 | A1 | `python -m src.data --check`: batch `(32, 128, 128, 3)` float32 `[0, 1]`, one-hot `(32, 4)`, val deterministik OK, `reports/augmentation_preview.png` tersimpan |
 | T2.2 | DONE | 2026-11-06 | A1 | `pytest tests/test_model.py` 6 passed; S1=4.288.196 params, S2/S3=617.700 params (2,36 MB), output `(None, 4)`, bebas `applications`/`imagenet` |
+| T2.3 | DONE | 2026-11-06 | A1 | `python -m src.train --variant S1 --epochs 1` sukses (42,3s); `experiments/S1/{best.keras,config.json,history.csv}` terbentuk |
