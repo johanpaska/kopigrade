@@ -1,0 +1,290 @@
+"""Routes halaman HTML aplikasi KopiGrade (T3.5)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+import uuid
+
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
+
+from app.database import (
+    count_saved,
+    delete_prediction,
+    get_prediction,
+    insert_prediction,
+    list_saved,
+    mark_saved,
+)
+from app.predictor import get_predictor
+from app.storage import UploadError, save_upload, validate_upload
+from app.utils import format_datetime_wib, format_number_id, format_percent, verify_csrf
+from src.config import CLASSES, CLASS_DISPLAY, CLASS_METADATA
+
+main_bp = Blueprint("main", __name__)
+
+HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
+MEDIA_FILENAME_RE = re.compile(r"^[0-9a-f]{32}\.jpg$")
+
+
+def _load_labels_and_card() -> tuple[list[dict], dict]:
+    labels_path = Path(current_app.config["LABELS_PATH"])
+    card_path = Path(current_app.config["MODEL_CARD_PATH"])
+    labels = (
+        json.loads(labels_path.read_text(encoding="utf-8"))
+        if labels_path.exists()
+        else [CLASS_METADATA[c] for c in CLASSES]
+    )
+    card = json.loads(card_path.read_text(encoding="utf-8")) if card_path.exists() else {}
+    return labels, card
+
+
+@main_bp.get("/")
+def scan_page():
+    """Layar 1: Scan / Pemeriksaan Mutu Biji Kopi."""
+    _, card = _load_labels_and_card()
+    input_sz = card.get("input_size", [128, 128, 3])
+    return render_template(
+        "scan.html",
+        page_title="Scan",
+        active_tab="scan",
+        show_tab_bar=True,
+        input_size_str=f"{input_sz[0]}×{input_sz[1]}",
+    )
+
+
+@main_bp.post("/predict")
+def predict_form():
+    """Fallback tanpa JS untuk form multipart unggahan citra."""
+    if not verify_csrf():
+        flash("Sesi keamanan kedaluwarsa, silakan coba lagi.", "error")
+        return redirect(url_for("main.scan_page"))
+
+    try:
+        file_storage = request.files.get("image")
+        raw_bytes = validate_upload(
+            file_storage,
+            allowed_extensions=current_app.config["ALLOWED_EXTENSIONS"],
+            max_bytes=int(current_app.config["MAX_CONTENT_LENGTH"]),
+        )
+        image_file, thumb_file = save_upload(raw_bytes, Path(current_app.config["UPLOAD_DIR"]))
+        predictor = get_predictor()
+        result = predictor.predict(raw_bytes)
+
+        pred_id = uuid.uuid4().hex
+        insert_prediction(
+            {
+                "id": pred_id,
+                "image_file": image_file,
+                "thumb_file": thumb_file,
+                "label_key": result["label_key"],
+                "confidence": result["confidence"],
+                "probabilities": result["probabilities"],
+                "low_confidence": result["low_confidence"],
+                "inference_ms": result["inference_ms"],
+                "model_version": result["model_version"],
+                "saved": False,
+            }
+        )
+        current_app.logger.info(
+            "predict_form id=%s label=%s conf=%.4f ms=%d",
+            pred_id,
+            result["label_key"],
+            result["confidence"],
+            result["inference_ms"],
+        )
+        return redirect(url_for("main.hasil_page", pred_id=pred_id))
+    except UploadError as err:
+        flash(err.message, "error")
+        return redirect(url_for("main.scan_page"))
+    except Exception as exc:
+        current_app.logger.exception("Error pada predict_form: %s", exc)
+        flash("Terjadi kesalahan saat menganalisis foto, coba lagi.", "error")
+        return redirect(url_for("main.scan_page"))
+
+
+@main_bp.get("/hasil/<pred_id>")
+def hasil_page(pred_id: str):
+    """Layar 2: Hasil Klasifikasi."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    record = get_prediction(pred_id)
+    if record is None:
+        abort(404)
+
+    labels, card = _load_labels_and_card()
+    meta_by_key = {m["key"]: m for m in labels}
+    cls_meta = meta_by_key.get(record["label_key"], CLASS_METADATA.get(record["label_key"], {}))
+
+    probs = record["probabilities"]
+    for item in probs:
+        if "prob_text" not in item:
+            item["prob_text"] = format_percent(item["prob"], decimals=1)
+        if "bar_width_pct" not in item:
+            p_val = float(item["prob"])
+            item["bar_width_pct"] = round(max(1.2, p_val * 100.0), 1) if p_val > 0 else 0.0
+
+    input_sz = card.get("input_size", [128, 128, 3])
+    from_riwayat = request.args.get("from") == "riwayat"
+    back_url = url_for("main.riwayat_page") if from_riwayat else url_for("main.scan_page")
+
+    return render_template(
+        "hasil.html",
+        page_title="Hasil klasifikasi",
+        show_tab_bar=False,
+        active_tab="scan",
+        pred=record,
+        label_name=cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"])),
+        mutu=cls_meta.get("mutu", 1),
+        description=cls_meta.get("description", ""),
+        recommendation=cls_meta.get("recommendation", ""),
+        confidence_text=format_percent(record["confidence"], decimals=1),
+        created_wib=format_datetime_wib(record["created_at"]),
+        probabilities=probs,
+        input_size_str=f"{input_sz[0]}×{input_sz[1]}",
+        back_url=back_url,
+    )
+
+
+@main_bp.post("/hasil/<pred_id>/simpan")
+def simpan_hasil(pred_id: str):
+    """Menandai hasil prediksi sebagai tersimpan di Riwayat."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    if not verify_csrf():
+        flash("Sesi keamanan kedaluwarsa, silakan coba lagi.", "error")
+        return redirect(url_for("main.hasil_page", pred_id=pred_id))
+
+    record = get_prediction(pred_id)
+    if record is None:
+        abort(404)
+
+    mark_saved(pred_id)
+    flash("Hasil disimpan ke riwayat.", "success")
+    return redirect(url_for("main.hasil_page", pred_id=pred_id))
+
+
+@main_bp.post("/hasil/<pred_id>/hapus")
+def hapus_hasil(pred_id: str):
+    """Menghapus hasil prediksi dari Riwayat dan disk."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    if not verify_csrf():
+        flash("Sesi keamanan kedaluwarsa, silakan coba lagi.", "error")
+        return redirect(url_for("main.hasil_page", pred_id=pred_id))
+
+    deleted = delete_prediction(pred_id)
+    if not deleted:
+        abort(404)
+
+    flash("Hasil dihapus dari riwayat.", "success")
+    return redirect(url_for("main.riwayat_page"))
+
+
+@main_bp.get("/riwayat")
+def riwayat_page():
+    """Layar 3: Riwayat Klasifikasi Tersimpan."""
+    raw_kelas = (request.args.get("kelas") or "").strip().lower()
+    active_kelas = raw_kelas if raw_kelas in CLASSES else None
+
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except ValueError:
+        page = 1
+
+    page_size = int(current_app.config.get("HISTORY_PAGE_SIZE", 20))
+    limit = page * page_size
+    total_items = count_saved(label_key=active_kelas)
+    rows = list_saved(label_key=active_kelas, limit=limit, offset=0)
+
+    items = []
+    for r in rows:
+        key = r["label_key"]
+        meta = CLASS_METADATA.get(key, {})
+        items.append(
+            {
+                "id": r["id"],
+                "label_key": key,
+                "label_name": meta.get("name", CLASS_DISPLAY.get(key, key)),
+                "mutu": meta.get("mutu", 1),
+                "confidence_text": format_percent(r["confidence"], decimals=1),
+                "created_wib": format_datetime_wib(r["created_at"]),
+                "thumb_url": url_for("main.media_file", kind="thumb", filename=r["thumb_file"]),
+                "detail_url": url_for("main.hasil_page", pred_id=r["id"], **{"from": "riwayat"}),
+            }
+        )
+
+    filters = [{"key": "", "name": "Semua", "active": active_kelas is None}]
+    for cls_key in CLASSES:
+        filters.append(
+            {
+                "key": cls_key,
+                "name": CLASS_DISPLAY[cls_key],
+                "active": active_kelas == cls_key,
+            }
+        )
+
+    has_more = total_items > len(items)
+    return render_template(
+        "riwayat.html",
+        page_title="Riwayat",
+        active_tab="riwayat",
+        show_tab_bar=True,
+        items=items,
+        filters=filters,
+        active_kelas=active_kelas,
+        active_kelas_name=CLASS_DISPLAY.get(active_kelas, "") if active_kelas else "",
+        page=page,
+        has_more=has_more,
+        total_items=total_items,
+    )
+
+
+@main_bp.get("/panduan")
+@main_bp.get("/about")
+@main_bp.get("/team")
+def panduan_page():
+    """Layar 4: Panduan Penggunaan, Tentang Model CNN, dan Tim Pengembang."""
+    labels, card = _load_labels_and_card()
+    metrics = card.get("test_metrics", {})
+    acc_pct = format_percent(metrics.get("accuracy", 0.9583), decimals=2)
+    macro_f1_str = format_number_id(metrics.get("macro_f1", 0.9581), decimals=4)
+    trained_iso = card.get("training", {}).get("trained_at_utc", "")
+
+    return render_template(
+        "panduan.html",
+        page_title="Panduan",
+        active_tab="panduan",
+        show_tab_bar=True,
+        labels=labels,
+        model_card=card,
+        acc_pct=acc_pct,
+        macro_f1_str=macro_f1_str,
+        trained_wib=format_datetime_wib(trained_iso) if trained_iso else "-",
+        team=current_app.config.get("TEAM", []),
+    )
+
+
+@main_bp.get("/media/<kind>/<filename>")
+def media_file(kind: str, filename: str):
+    """Menyajikan file gambar/thumbnail dari UPLOAD_DIR secara aman (anti path-traversal)."""
+    if kind not in ("image", "thumb"):
+        abort(404)
+    if not MEDIA_FILENAME_RE.match(filename):
+        abort(404)
+    upload_dir = Path(current_app.config["UPLOAD_DIR"]).resolve()
+    target = (upload_dir / filename).resolve()
+    if target.parent != upload_dir or not target.is_file():
+        abort(404)
+    return send_from_directory(str(upload_dir), filename, mimetype="image/jpeg", max_age=86400)
