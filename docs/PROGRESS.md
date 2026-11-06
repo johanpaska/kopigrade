@@ -37,3 +37,6 @@
 | T4.10 | DONE | 2026-11-06 | A3 | Responsif 320/360/390/430/1280px `no_overflow=true`, touch target ≥44×44px, kontras `#5a615c` di atas `#f4f5f2` = `5,71:1` (≥4,5:1), A11y = 100/100, Best Practices = 100/100 |
 | T4.11 | DONE | 2026-11-06 | A3 | Visual QA 390×844 selesai (`reports/visual_qa/compare-{1-scan,2-hasil,3-riwayat}.png`); posisi/ukuran identik Figma (penyimpangan terencana D1, D5, F-04/F-05 tercatat) |
 | T5.1 | DONE | 2026-11-06 | A3 | `pytest --cov=app --cov=src`: **24 passed**, coverage `app/` = **90,54%** (565/624 statements, melampaui target ≥80%) |
+| T5.2 | DONE | 2026-11-06 | A3 | Black-box testing TC-01 s.d. TC-20 semuanya **Valid** dan terdokumentasi di `docs/TESTING.md` |
+| T5.3 | DONE | 2026-11-06 | A3 | Uji performa 10× `/api/predict` (payload 3,11 MB): inferensi rata-rata **148,8 ms** (0,15 dtk), E2E warm rata-rata **484,4 ms** (0,48 dtk) ≤ 3 detik -> **PASS** (`docs/TESTING.md`) |
+| T5.4 | DONE | 2026-11-06 | A3 | Uji citra dunia nyata (`reports/realworld_test.md`): 80 sampel uji akurasi **93,75%** (75/80), 50 sampel cacat lintas-domain `Dataset/` terdeteksi `defect` **82,00%** (41/50) beserta analisis domain shift |
