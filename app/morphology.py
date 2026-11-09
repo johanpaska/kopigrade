@@ -38,76 +38,92 @@ def _otsu_threshold(values: np.ndarray) -> float:
 
 
 def _largest_connected_component(mask: np.ndarray) -> np.ndarray:
-    """Keep only the largest 4-connected foreground component using BFS."""
+    """Keep only the largest 4-connected foreground component using fast row-run union-find."""
+    if not np.any(mask):
+        return np.zeros_like(mask, dtype=bool)
     h, w = mask.shape
-    visited = np.zeros((h, w), dtype=bool)
-    best_coords: list[tuple[int, int]] = []
+    parent: list[int] = [0]
+    size: list[int] = [0]
 
-    ys, xs = np.nonzero(mask)
-    for r0, c0 in zip(ys.tolist(), xs.tolist()):
-        if visited[r0, c0]:
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            if size[ra] < size[rb]:
+                ra, rb = rb, ra
+            parent[rb] = ra
+            size[ra] += size[rb]
+
+    # Pad each row with False on both ends to find horizontal runs via np.diff
+    padded = np.zeros((h, w + 2), dtype=np.int8)
+    padded[:, 1:-1] = mask.astype(np.int8)
+    diffs = np.diff(padded, axis=1)
+    starts_r, starts_c = np.nonzero(diffs == 1)
+    ends_r, ends_c = np.nonzero(diffs == -1)
+
+    runs_by_row: list[list[tuple[int, int, int]]] = [[] for _ in range(h)]
+    for r, sc, ec in zip(starts_r.tolist(), starts_c.tolist(), ends_c.tolist()):
+        lbl = len(parent)
+        parent.append(lbl)
+        size.append(ec - sc)
+        runs_by_row[r].append((sc, ec, lbl))
+
+    for r in range(1, h):
+        prev_runs = runs_by_row[r - 1]
+        curr_runs = runs_by_row[r]
+        if not prev_runs or not curr_runs:
             continue
-        visited[r0, c0] = True
-        queue: deque[tuple[int, int]] = deque([(r0, c0)])
-        comp: list[tuple[int, int]] = []
-        while queue:
-            r, c = queue.popleft()
-            comp.append((r, c))
-            if r > 0 and mask[r - 1, c] and not visited[r - 1, c]:
-                visited[r - 1, c] = True
-                queue.append((r - 1, c))
-            if r + 1 < h and mask[r + 1, c] and not visited[r + 1, c]:
-                visited[r + 1, c] = True
-                queue.append((r + 1, c))
-            if c > 0 and mask[r, c - 1] and not visited[r, c - 1]:
-                visited[r, c - 1] = True
-                queue.append((r, c - 1))
-            if c + 1 < w and mask[r, c + 1] and not visited[r, c + 1]:
-                visited[r, c + 1] = True
-                queue.append((r, c + 1))
-        if len(comp) > len(best_coords):
-            best_coords = comp
+        i = 0
+        j = 0
+        n_prev = len(prev_runs)
+        n_curr = len(curr_runs)
+        while i < n_prev and j < n_curr:
+            ps, pe, pl = prev_runs[i]
+            cs, ce, cl = curr_runs[j]
+            if ps < ce and cs < pe:
+                union(pl, cl)
+            if pe < ce:
+                i += 1
+            else:
+                j += 1
 
+    if len(parent) <= 1:
+        return np.zeros_like(mask, dtype=bool)
+
+    best_root = max(range(1, len(parent)), key=lambda idx: size[idx] if parent[idx] == idx else -1)
     out = np.zeros((h, w), dtype=bool)
-    if best_coords:
-        rr, cc = zip(*best_coords)
-        out[rr, cc] = True
+    for r, row_runs in enumerate(runs_by_row):
+        for sc, ec, lbl in row_runs:
+            if find(lbl) == best_root:
+                out[r, sc:ec] = True
     return out
 
 
 def _fill_holes(mask: np.ndarray) -> np.ndarray:
-    """Fill internal holes in `mask` by flood-filling background from image borders."""
+    """Fill internal holes in `mask` using vectorized morphological frontier propagation from borders."""
     h, w = mask.shape
-    bg_reach = np.zeros((h, w), dtype=bool)
-    queue: deque[tuple[int, int]] = deque()
+    inv = ~mask
+    bg = np.zeros((h, w), dtype=bool)
+    bg[0, :] = inv[0, :]
+    bg[-1, :] = inv[-1, :]
+    bg[:, 0] = inv[:, 0]
+    bg[:, -1] = inv[:, -1]
 
-    for r in range(h):
-        for c in (0, w - 1):
-            if not mask[r, c] and not bg_reach[r, c]:
-                bg_reach[r, c] = True
-                queue.append((r, c))
-    for c in range(w):
-        for r in (0, h - 1):
-            if not mask[r, c] and not bg_reach[r, c]:
-                bg_reach[r, c] = True
-                queue.append((r, c))
-
-    while queue:
-        r, c = queue.popleft()
-        if r > 0 and not mask[r - 1, c] and not bg_reach[r - 1, c]:
-            bg_reach[r - 1, c] = True
-            queue.append((r - 1, c))
-        if r + 1 < h and not mask[r + 1, c] and not bg_reach[r + 1, c]:
-            bg_reach[r + 1, c] = True
-            queue.append((r + 1, c))
-        if c > 0 and not mask[r, c - 1] and not bg_reach[r, c - 1]:
-            bg_reach[r, c - 1] = True
-            queue.append((r, c - 1))
-        if c + 1 < w and not mask[r, c + 1] and not bg_reach[r, c + 1]:
-            bg_reach[r, c + 1] = True
-            queue.append((r, c + 1))
-
-    return ~bg_reach
+    while True:
+        prev = bg.copy()
+        bg[1:, :] |= bg[:-1, :]
+        bg[:-1, :] |= bg[1:, :]
+        bg[:, 1:] |= bg[:, :-1]
+        bg[:, :-1] |= bg[:, 1:]
+        bg &= inv
+        if np.array_equal(bg, prev):
+            break
+    return ~bg
 
 
 def extract_bean_mask(rgb: np.ndarray) -> np.ndarray:

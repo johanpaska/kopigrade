@@ -114,6 +114,53 @@
   </div>
   {% endif %}
 
+  {% if morph_view %}
+  <div class="hasil-card-wrap hasil-card-wrap--secondary" data-name="Kartu analisis bentuk dan warna">
+    <section class="card" aria-label="Analisis bentuk dan warna pendukung">
+      <div>
+        <h2 class="history-item__title">Analisis bentuk &amp; warna</h2>
+        <p class="text-caption">Pendukung, bukan bagian dari keputusan CNN.</p>
+      </div>
+      {% if morph_view.reliable %}
+        <div class="kv-list">
+          <div class="kv-list__row">
+            <span class="kv-list__label">Rasio panjang : lebar</span>
+            <span class="kv-list__value">{{ morph_view.aspect_ratio_str }}</span>
+          </div>
+          <div class="kv-list__row">
+            <span class="kv-list__label">Kebulatan</span>
+            <span class="kv-list__value">{{ morph_view.roundness_str }}</span>
+          </div>
+          <div class="kv-list__row">
+            <span class="kv-list__label">Luas biji di foto</span>
+            <span class="kv-list__value">{{ morph_view.area_pct_str }}</span>
+          </div>
+          <div class="kv-list__row">
+            <span class="kv-list__label">Warna rata-rata</span>
+            <span class="kv-list__value">
+              <span class="color-swatch" style="background-color: {{ morph_view.mean_rgb }};" aria-hidden="true"></span>
+              {{ morph_view.mean_rgb }}
+            </span>
+          </div>
+          <div class="kv-list__row">
+            <span class="kv-list__label">Kecerahan</span>
+            <span class="kv-list__value">{{ morph_view.brightness_str }}</span>
+          </div>
+          <div class="kv-list__row">
+            <span class="kv-list__label">Area gelap</span>
+            <span class="kv-list__value">{{ morph_view.dark_pct_str }}</span>
+          </div>
+        </div>
+        {% if morph_view.ref_caption %}
+          <p class="text-caption">{{ morph_view.ref_caption }}</p>
+        {% endif %}
+      {% else %}
+        <p class="text-caption">Bentuk tidak dapat diukur dengan andal (biji terpotong atau latar tidak polos).</p>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+
   <p class="hasil-model-caption" data-name="Keterangan model">
     Model CNN kustom · input {{ input_size_str }}
   </p>

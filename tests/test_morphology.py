@@ -65,3 +65,57 @@ def test_morphology_execution_time_under_20ms():
         _ = analyze(img)
         times.append((time.perf_counter() - t0) * 1000.0)
     assert float(np.median(times)) <= 20.0
+
+
+def test_hasil_morphology_card_rendered_and_unreliable_fallback(tmp_path):
+    """Verify TC-40 & TC-41: morphology card on Hasil page for valid bean vs cropped/unreliable bean."""
+    import io
+    import re
+    from app import create_app
+    from app.predictor import reset_predictor
+    from src.config import ROOT_DIR
+
+    reset_predictor()
+    app = create_app(
+        "testing",
+        {
+            "DATABASE": tmp_path / "test.sqlite",
+            "UPLOAD_DIR": tmp_path / "uploads",
+        },
+    )
+    client = app.test_client()
+    scan_html = client.get("/").get_data(as_text=True)
+    csrf = re.search(r'name="csrf-token"\s+content="([^"]+)"', scan_html).group(1)
+    headers = {"X-CSRF-Token": csrf}
+
+    # TC-40: Valid coffee bean image
+    sample_bytes = (ROOT_DIR / "tests" / "fixtures" / "premium_1.png").read_bytes()
+    res_ok = client.post(
+        "/api/predict",
+        data={"image": (io.BytesIO(sample_bytes), "premium_1.png")},
+        headers=headers,
+        content_type="multipart/form-data",
+    )
+    assert res_ok.status_code == 200
+    pred_id = res_ok.get_json()["id"]
+    html_ok = client.get(f"/hasil/{pred_id}").get_data(as_text=True)
+    assert "Analisis bentuk &amp; warna" in html_ok
+    assert "Pendukung, bukan bagian dari keputusan CNN." in html_ok
+    assert "Rasio panjang : lebar" in html_ok
+    assert "Median rasio di data latih:" in html_ok
+
+    # TC-41: Unreliable / uniform image -> fallback message
+    blank_img = Image.new("RGB", (128, 128), color=(240, 240, 240))
+    buf = io.BytesIO()
+    blank_img.save(buf, format="PNG")
+    buf.seek(0)
+    res_unrel = client.post(
+        "/api/predict",
+        data={"image": (buf, "blank.png")},
+        headers=headers,
+        content_type="multipart/form-data",
+    )
+    assert res_unrel.status_code == 200
+    unrel_id = res_unrel.get_json()["id"]
+    html_unrel = client.get(f"/hasil/{unrel_id}").get_data(as_text=True)
+    assert "Bentuk tidak dapat diukur dengan andal (biji terpotong atau latar tidak polos)." in html_unrel

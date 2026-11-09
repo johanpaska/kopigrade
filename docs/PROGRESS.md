@@ -54,3 +54,4 @@
 | T8.2 | DONE | 2026-11-09 | A1 | `pytest tests/test_xai.py` 4 passed; modul `app/xai.py` menghitung Grad-CAM analitik & overlay bicubic sesuai colormap token §3.1 |
 | T8.3 | DONE | 2026-11-09 | A2/A3 | `pytest tests/test_xai.py` 5 passed; integrasi Predictor satu interpreter XAI, route `GET /hasil/<id>/fokus.jpg`, serta `view-toggle` & `heat-legend` di Hasil |
 | T8.4 | DONE | 2026-11-09 | A1 | `pytest tests/test_morphology.py` 5 passed; `morph_reference.json` & `morph_audit.png` terbentuk dari split train (5.599 citra, `reliable_rate` 100% semua kelas, gerbang kualitas FR-16.5 PASS) |
+| T8.5 | DONE | 2026-11-09 | A3 | `pytest tests/test_morphology.py` 6 passed (TC-40 & TC-41); kartu "Analisis bentuk & warna" (`kv-list`, `color-swatch`, pembanding median train, fallback `reliable=False`) tampil di Hasil |

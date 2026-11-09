@@ -30,6 +30,7 @@ from app.database import (
     list_saved,
     mark_saved,
 )
+from app.morphology import load_morph_reference, shape_descriptor
 from app.predictor import get_predictor
 from app.storage import UploadError, save_upload, validate_upload
 from app.utils import format_datetime_wib, format_number_id, format_percent, verify_csrf
@@ -52,6 +53,45 @@ def _load_labels_and_card() -> tuple[list[dict], dict]:
     )
     card = json.loads(card_path.read_text(encoding="utf-8")) if card_path.exists() else {}
     return labels, card
+
+
+def _format_morph_view(morph_raw: dict | None) -> dict | None:
+    """Menyiapkan data tampilan kartu Analisis Bentuk & Warna (§8.4)."""
+    if not current_app.config.get("MORPH_ENABLED", True):
+        return None
+    if not morph_raw or not isinstance(morph_raw, dict):
+        return None
+
+    ref = load_morph_reference(Path(current_app.config.get("MORPH_REFERENCE_PATH", "model/morph_reference.json")))
+    if ref and not ref.get("quality_gate_pass", True):
+        return None
+
+    if not morph_raw.get("reliable", False):
+        return {"reliable": False}
+
+    ar = float(morph_raw.get("aspect_ratio", 1.0))
+    shape_lbl = shape_descriptor(ar, ref)
+    ref_caption = ""
+    if ref and "classes" in ref:
+        c = ref["classes"]
+        parts = []
+        for key in ("premium", "longberry", "peaberry", "defect"):
+            if key in c and "aspect_ratio" in c[key]:
+                med_str = format_number_id(float(c[key]["aspect_ratio"]["median"]), decimals=2)
+                parts.append(f"{CLASS_DISPLAY[key]} {med_str}")
+        if parts:
+            ref_caption = "Median rasio di data latih: " + " · ".join(parts)
+
+    return {
+        "reliable": True,
+        "aspect_ratio_str": f"{format_number_id(ar, decimals=2)} · {shape_lbl}",
+        "roundness_str": format_number_id(float(morph_raw.get("roundness", 0.0)), decimals=2),
+        "area_pct_str": f"{format_number_id(float(morph_raw.get('area_pct', 0.0)), decimals=1)}%",
+        "mean_rgb": str(morph_raw.get("mean_rgb", "#8A7B55")),
+        "brightness_str": f"{format_number_id(float(morph_raw.get('brightness', 0.0)), decimals=1)} / 100",
+        "dark_pct_str": f"{format_number_id(float(morph_raw.get('dark_pct', 0.0)), decimals=1)}%",
+        "ref_caption": ref_caption,
+    }
 
 
 @main_bp.get("/")
@@ -219,6 +259,7 @@ def hasil_page(pred_id: str):
         active_img_src=fokus_url if active_tampilan == "fokus" else photo_url,
         active_img_alt=fokus_alt if active_tampilan == "fokus" else photo_alt,
         view_toggle_options=view_toggle_options,
+        morph_view=_format_morph_view(record.get("morph")),
     )
 
 
