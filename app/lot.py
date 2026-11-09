@@ -29,6 +29,7 @@ from app.database import (
     list_batch_items,
     mark_batch_saved,
 )
+from app.export import build_predictions_csv, make_csv_response, wib_filename_timestamp
 from app.predictor import get_predictor
 from app.storage import ERROR_MESSAGES, UploadError, save_upload, validate_upload
 from app.utils import format_datetime_wib, format_percent, verify_csrf
@@ -333,6 +334,22 @@ def lot_hasil_page(batch_id: str):
         active_tab="scan",
         **ctx,
     )
+
+
+@lot_bp.get("/lot/<batch_id>/unduh.csv")
+def lot_unduh_csv(batch_id: str):
+    """Mengunduh satu baris per biji dalam lot dalam format CSV Excel Indonesia (FR-14.2)."""
+    if not HEX32_RE.match(batch_id):
+        abort(404)
+    batch = get_batch(batch_id)
+    if batch is None or batch.get("finalized_at") is None:
+        abort(404)
+
+    items = list_batch_items(batch_id)
+    csv_text = build_predictions_csv(items)
+    ts = wib_filename_timestamp()
+    filename = f"kopigrade-lot-{batch_id[:8]}-{ts}.csv"
+    return make_csv_response(csv_text, filename)
 
 
 @lot_bp.post("/lot/<batch_id>/simpan")

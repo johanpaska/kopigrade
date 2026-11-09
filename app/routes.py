@@ -31,8 +31,11 @@ from app.database import (
     insert_prediction,
     list_saved,
     list_saved_batches,
+    list_saved_batches_for_export,
+    list_saved_for_export,
     mark_saved,
 )
+from app.export import build_batches_csv, build_predictions_csv, make_csv_response, wib_filename_timestamp
 from app.lot import LOT_STATUS_META
 from app.morphology import load_morph_reference, shape_descriptor
 from app.predictor import get_predictor
@@ -515,6 +518,28 @@ def riwayat_page():
         has_more=has_more,
         total_items=total_items,
     )
+
+
+@main_bp.get("/riwayat/unduh.csv")
+def riwayat_unduh_csv():
+    """Mengunduh seluruh Riwayat tersimpan (tanpa pagination) dalam format CSV Excel Indonesia (FR-14.1)."""
+    raw_kelas = (request.args.get("kelas") or "").strip().lower()
+    is_lot = raw_kelas == "lot"
+    active_kelas = raw_kelas if raw_kelas in CLASSES else None
+
+    ts = wib_filename_timestamp()
+    filename = f"kopigrade-riwayat-{ts}.csv"
+
+    if is_lot:
+        _, card = _load_labels_and_card()
+        model_ver = str(card.get("version", "1.0.0-s2"))
+        batches = list_saved_batches_for_export()
+        csv_text = build_batches_csv(batches, model_version=model_ver)
+    else:
+        rows = list_saved_for_export(label_key=active_kelas)
+        csv_text = build_predictions_csv(rows)
+
+    return make_csv_response(csv_text, filename)
 
 
 @main_bp.get("/panduan")
