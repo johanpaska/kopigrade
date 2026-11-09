@@ -51,3 +51,4 @@
 | T7.3 | DONE | 2026-11-06 | Semua | `docs/trello/TRELLO_BOARD.md` & `docs/trello/trello_cards_import.csv` berisi pemetaan Sprint 1–5, kartu Trello, checklist acceptance criteria, & referensi lampiran |
 | T8.0 | DONE | 2026-11-09 | A2 | `pytest tests/test_migration.py tests/test_database.py` 4 passed; migrasi skema v1.0 → v1.1 (`batches`, `batch_id`, `cam`, `morph`, `source`, `true_label`) idempoten & konfigurasi baru aktif |
 | T8.1 | DONE | 2026-11-09 | A1 | `python -m src.export_xai --verify` PASS: `coffee_cnn_xai.tflite` (2,36 MB), `head_weights.npz` (134 KB), argmax agreement 100%, max diff probs `0.0`, max diff NumPy head `3.58e-7`, max diff CAM vs GradientTape `2.12e-6` |
+| T8.2 | DONE | 2026-11-09 | A1 | `pytest tests/test_xai.py` 4 passed; modul `app/xai.py` menghitung Grad-CAM analitik & overlay bicubic sesuai colormap token §3.1 |
