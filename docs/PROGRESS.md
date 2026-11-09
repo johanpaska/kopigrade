@@ -34,7 +34,7 @@
 | T4.7 | DONE | 2026-11-06 | A3 | `riwayat.html` & `.page-riwayat` sesuai `design/screen-3-riwayat.png` + filter kelas (`?kelas=`) + empty state + pagination |
 | T4.8 | DONE | 2026-11-06 | A3 | `panduan.html` & `.page-panduan` memuat data dinamis `labels.json`, `model_card.json` (Akurasi 95,83%, F1 0,9581), modal zoom `confusion_matrix.png`, & tim |
 | T4.9 | DONE | 2026-11-06 | A3 | `error.html` (404/413/500) dengan layout aplikasi & tombol kembali ke Scan; flash messages dirender sebagai toast |
-| T4.10 | DONE | 2026-11-06 | A3 | Responsif 320/360/390/430/1280px `no_overflow=true`, touch target ≥44×44px, kontras `#5a615c` di atas `#f4f5f2` = `5,71:1` (≥4,5:1), A11y = 100/100, Best Practices = 100/100 |
+| T4.10 | DONE | 2026-11-06 | A3 | Responsif 320/360/390/430/1280px `no_overflow=true`, touch target ≥44×44px, kontras `#5a615c` di atas `#f4f5f2` = `5,82:1` (≥4,5:1), pemeriksaan a11y (`imgs_missing_alt=0`, `small_touch_targets=[]`) di `reports/visual_qa/visual_qa_report.json` |
 | T4.11 | DONE | 2026-11-06 | A3 | Visual QA 390×844 selesai (`reports/visual_qa/compare-{1-scan,2-hasil,3-riwayat}.png`); posisi/ukuran identik Figma (penyimpangan terencana D1, D5, F-04/F-05 tercatat) |
 | T5.1 | DONE | 2026-11-06 | A3 | `pytest --cov=app --cov=src`: **24 passed**, coverage `app/` = **90,54%** (565/624 statements, melampaui target ≥80%) |
 | T5.2 | DONE | 2026-11-06 | A3 | Black-box testing TC-01 s.d. TC-20 semuanya **Valid** dan terdokumentasi di `docs/TESTING.md` |
@@ -49,3 +49,4 @@
 | T7.1 | DONE | 2026-11-06 | Semua | `README.md` lengkap (deskripsi, screenshot 4 layar, fitur, tech stack, arsitektur CNN, metrik 95,83%, cara jalan lokal & training ulang, tim, sitasi, pernyataan tanpa pretrained) |
 | T7.2 | DONE | 2026-11-06 | Semua | `docs/CONTRIBUTION.md` berisi pemetaan lengkap anggota (A1, A2, A3) → task ID → file utama → hash commit Git |
 | T7.3 | DONE | 2026-11-06 | Semua | `docs/trello/TRELLO_BOARD.md` & `docs/trello/trello_cards_import.csv` berisi pemetaan Sprint 1–5, kartu Trello, checklist acceptance criteria, & referensi lampiran |
+| T8.0 | DONE | 2026-11-09 | A2 | `pytest tests/test_migration.py tests/test_database.py` 4 passed; migrasi skema v1.0 → v1.1 (`batches`, `batch_id`, `cam`, `morph`, `source`, `true_label`) idempoten & konfigurasi baru aktif |

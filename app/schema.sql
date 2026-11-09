@@ -10,8 +10,24 @@ CREATE TABLE IF NOT EXISTS predictions (
   inference_ms INTEGER NOT NULL,
   model_version TEXT NOT NULL,
   saved INTEGER NOT NULL DEFAULT 0,
-  saved_at TEXT
+  saved_at TEXT,
+  batch_id TEXT,                     -- v1.1 F-13: referensi ke batches.id (NULL untuk scan tunggal)
+  cam TEXT,                          -- v1.1 F-12: JSON 8x8 Grad-CAM
+  morph TEXT,                        -- v1.1 F-16: JSON analisis bentuk & warna
+  source TEXT NOT NULL DEFAULT 'upload', -- v1.1 F-15: 'upload' atau 'sample'
+  true_label TEXT                    -- v1.1 F-15: kelas asli jika source='sample'
 );
 
 CREATE INDEX IF NOT EXISTS idx_pred_saved_created ON predictions(saved, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_pred_label ON predictions(label_key);
+
+CREATE TABLE IF NOT EXISTS batches (
+  id TEXT PRIMARY KEY,               -- uuid4 hex (32 karakter)
+  created_at TEXT NOT NULL,          -- ISO8601 UTC
+  finalized_at TEXT,
+  summary TEXT,                      -- JSON ringkasan komposisi lot (FR-13.6)
+  saved INTEGER NOT NULL DEFAULT 0,
+  saved_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_batch_saved_created ON batches(saved, created_at DESC);

@@ -27,9 +27,26 @@ class Config:
     MODEL_DIR: Path = ROOT_DIR / "model"
     MODEL_BACKEND: str = os.environ.get("MODEL_BACKEND", "tflite").lower()
     MODEL_TFLITE_PATH: Path = Path(os.environ.get("MODEL_TFLITE_PATH", str(MODEL_DIR / "coffee_cnn.tflite")))
+    MODEL_XAI_TFLITE_PATH: Path = Path(os.environ.get("MODEL_XAI_TFLITE_PATH", str(MODEL_DIR / "coffee_cnn_xai.tflite")))
+    HEAD_WEIGHTS_PATH: Path = Path(os.environ.get("HEAD_WEIGHTS_PATH", str(MODEL_DIR / "head_weights.npz")))
     MODEL_KERAS_PATH: Path = Path(os.environ.get("MODEL_KERAS_PATH", str(MODEL_DIR / "coffee_cnn.keras")))
     LABELS_PATH: Path = Path(os.environ.get("LABELS_PATH", str(MODEL_DIR / "labels.json")))
     MODEL_CARD_PATH: Path = Path(os.environ.get("MODEL_CARD_PATH", str(MODEL_DIR / "model_card.json")))
+    EXPERIMENTS_PATH: Path = Path(os.environ.get("EXPERIMENTS_PATH", str(MODEL_DIR / "experiments.json")))
+    MORPH_REFERENCE_PATH: Path = Path(os.environ.get("MORPH_REFERENCE_PATH", str(MODEL_DIR / "morph_reference.json")))
+    SAMPLES_MANIFEST_PATH: Path = Path(
+        os.environ.get("SAMPLES_MANIFEST_PATH", str(ROOT_DIR / "app" / "static" / "samples" / "samples.json"))
+    )
+
+    XAI_ENABLED: bool = os.environ.get("XAI_ENABLED", "true").lower() in ("1", "true", "yes")
+    MORPH_ENABLED: bool = os.environ.get("MORPH_ENABLED", "true").lower() in ("1", "true", "yes")
+
+    LOT_MIN_IMAGES: int = int(os.environ.get("LOT_MIN_IMAGES", "2"))
+    LOT_MAX_IMAGES: int = int(os.environ.get("LOT_MAX_IMAGES", "20"))
+    LOT_FORM_MAX_BYTES: int = int(os.environ.get("LOT_FORM_MAX_BYTES", str(20 * 1024 * 1024)))
+    LOT_DEFECT_GOOD_MAX: float = float(os.environ.get("LOT_DEFECT_GOOD_MAX", "5.0"))
+    LOT_DEFECT_WARN_MAX: float = float(os.environ.get("LOT_DEFECT_WARN_MAX", "15.0"))
+    LOT_LOWCONF_WARN_RATIO: float = float(os.environ.get("LOT_LOWCONF_WARN_RATIO", "0.30"))
 
     LOW_CONFIDENCE: float = 0.60
     UNSAVED_TTL_HOURS: int = 24
