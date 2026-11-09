@@ -8,6 +8,7 @@ import uuid
 from flask import Blueprint, current_app, jsonify, request, url_for
 
 from app.database import insert_prediction
+from app.lot import validate_batch_for_upload
 from app.predictor import get_predictor
 from app.routes import run_sample_prediction
 from app.storage import UploadError, save_upload, validate_upload
@@ -57,6 +58,24 @@ def api_predict():
         )
 
     try:
+        batch_id_raw = (request.form.get("batch_id") or "").strip().lower()
+        batch_id: str | None = None
+        if batch_id_raw:
+            ok_batch, err_code, err_msg = validate_batch_for_upload(batch_id_raw)
+            if not ok_batch:
+                return (
+                    jsonify(
+                        {
+                            "error": {
+                                "code": err_code,
+                                "message": err_msg,
+                            }
+                        }
+                    ),
+                    400,
+                )
+            batch_id = batch_id_raw
+
         file_storage = request.files.get("image")
         raw_bytes = validate_upload(
             file_storage,
@@ -80,6 +99,7 @@ def api_predict():
                 "inference_ms": result["inference_ms"],
                 "model_version": result["model_version"],
                 "saved": False,
+                "batch_id": batch_id,
                 "cam": result.get("cam"),
                 "morph": result.get("morph"),
             }

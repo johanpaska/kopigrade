@@ -13,6 +13,7 @@ from app.api import api_bp
 from app.cli import register_cli
 from app.config import CONFIG_MAP, Config
 from app.database import close_db, ensure_db_initialized
+from app.lot import lot_bp
 from app.routes import main_bp
 from app.storage import ERROR_MESSAGES
 from app.utils import format_datetime_wib, format_number_id, format_percent, get_csrf_token
@@ -67,6 +68,7 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
     # Register blueprints & CLI
     app.register_blueprint(main_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(lot_bp)
     register_cli(app)
 
     # Error handlers (T3.7)

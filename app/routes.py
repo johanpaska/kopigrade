@@ -23,13 +23,17 @@ from flask import (
 from PIL import Image
 
 from app.database import (
+    count_batch_items,
     count_saved,
+    count_saved_batches,
     delete_prediction,
     get_prediction,
     insert_prediction,
     list_saved,
+    list_saved_batches,
     mark_saved,
 )
+from app.lot import LOT_STATUS_META
 from app.morphology import load_morph_reference, shape_descriptor
 from app.predictor import get_predictor
 from app.storage import UploadError, save_upload, validate_upload
@@ -260,14 +264,17 @@ def hasil_page(pred_id: str):
     input_sz = card.get("input_size", [128, 128, 3])
     from_param = request.args.get("from", "")
     lot_param = request.args.get("lot", "")
+    record_batch_id = str(record["batch_id"]) if record.get("batch_id") else ""
     if from_param == "riwayat":
         back_url = url_for("main.riwayat_page")
     elif from_param == "lot" and HEX32_RE.match(lot_param):
-        back_url = f"/lot/{lot_param}"
-    elif record.get("batch_id") and HEX32_RE.match(str(record["batch_id"])):
-        back_url = f"/lot/{record['batch_id']}"
+        back_url = url_for("lot.lot_hasil_page", batch_id=lot_param)
+    elif record_batch_id and HEX32_RE.match(record_batch_id):
+        back_url = url_for("lot.lot_hasil_page", batch_id=record_batch_id)
     else:
         back_url = url_for("main.scan_page")
+
+    lot_item_count = count_batch_items(record_batch_id) if (record_batch_id and HEX32_RE.match(record_batch_id)) else 0
 
     label_name = cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"]))
 
@@ -349,6 +356,7 @@ def hasil_page(pred_id: str):
         view_toggle_options=view_toggle_options,
         morph_view=_format_morph_view(record.get("morph")),
         sample_banner=sample_banner,
+        lot_item_count=lot_item_count,
     )
 
 
@@ -421,9 +429,10 @@ def hapus_hasil(pred_id: str):
 
 @main_bp.get("/riwayat")
 def riwayat_page():
-    """Layar 3: Riwayat Klasifikasi Tersimpan."""
+    """Layar 3: Riwayat Klasifikasi Tersimpan (tunggal & filter Lot)."""
     raw_kelas = (request.args.get("kelas") or "").strip().lower()
-    active_kelas = raw_kelas if raw_kelas in CLASSES else None
+    is_lot_filter = raw_kelas == "lot"
+    active_kelas = "lot" if is_lot_filter else (raw_kelas if raw_kelas in CLASSES else None)
 
     try:
         page = max(1, int(request.args.get("page", "1")))
@@ -432,27 +441,53 @@ def riwayat_page():
 
     page_size = int(current_app.config.get("HISTORY_PAGE_SIZE", 20))
     limit = page * page_size
-    total_items = count_saved(label_key=active_kelas)
-    rows = list_saved(label_key=active_kelas, limit=limit, offset=0)
 
     items = []
-    for r in rows:
-        key = r["label_key"]
-        meta = CLASS_METADATA.get(key, {})
-        thumb_file = r["thumb_file"] or ""
-        items.append(
-            {
-                "id": r["id"],
-                "label_key": key,
-                "label_name": meta.get("name", CLASS_DISPLAY.get(key, key)),
-                "mutu": meta.get("mutu", 1),
-                "confidence_text": format_percent(r["confidence"], decimals=1),
-                "created_wib": format_datetime_wib(r["created_at"]),
-                "thumb_url": url_for("main.media_file", kind="thumb", filename=thumb_file) if thumb_file else "",
-                "use_bean_placeholder": not bool(thumb_file),
-                "detail_url": url_for("main.hasil_page", pred_id=r["id"], **{"from": "riwayat"}),
-            }
-        )
+    if is_lot_filter:
+        total_items = count_saved_batches()
+        batch_rows = list_saved_batches(limit=limit, offset=0)
+        for b in batch_rows:
+            summary = b.get("summary") or {}
+            status = summary.get("status", "good")
+            st_meta = LOT_STATUS_META.get(status, LOT_STATUS_META["good"])
+            n_ok = int(summary.get("n_ok", 0))
+            defect_str = format_percent(float(summary.get("defect_pct", 0.0)) / 100.0, decimals=1)
+            thumb_file = b.get("thumb_file") or ""
+            items.append(
+                {
+                    "is_lot": True,
+                    "id": b["id"],
+                    "title": f"Lot · {n_ok} biji",
+                    "created_wib": format_datetime_wib(b["created_at"]),
+                    "defect_meta": f"Defect {defect_str}",
+                    "status": status,
+                    "status_short": st_meta["short_label"],
+                    "thumb_url": url_for("main.media_file", kind="thumb", filename=thumb_file) if thumb_file else "",
+                    "use_bean_placeholder": not bool(thumb_file),
+                    "detail_url": url_for("lot.lot_hasil_page", batch_id=b["id"], **{"from": "riwayat"}),
+                }
+            )
+    else:
+        total_items = count_saved(label_key=active_kelas)
+        rows = list_saved(label_key=active_kelas, limit=limit, offset=0)
+        for r in rows:
+            key = r["label_key"]
+            meta = CLASS_METADATA.get(key, {})
+            thumb_file = r["thumb_file"] or ""
+            items.append(
+                {
+                    "is_lot": False,
+                    "id": r["id"],
+                    "label_key": key,
+                    "label_name": meta.get("name", CLASS_DISPLAY.get(key, key)),
+                    "mutu": meta.get("mutu", 1),
+                    "confidence_text": format_percent(r["confidence"], decimals=1),
+                    "created_wib": format_datetime_wib(r["created_at"]),
+                    "thumb_url": url_for("main.media_file", kind="thumb", filename=thumb_file) if thumb_file else "",
+                    "use_bean_placeholder": not bool(thumb_file),
+                    "detail_url": url_for("main.hasil_page", pred_id=r["id"], **{"from": "riwayat"}),
+                }
+            )
 
     filters = [{"key": "", "name": "Semua", "active": active_kelas is None}]
     for cls_key in CLASSES:
@@ -463,6 +498,7 @@ def riwayat_page():
                 "active": active_kelas == cls_key,
             }
         )
+    filters.append({"key": "lot", "name": "Lot", "active": is_lot_filter})
 
     has_more = total_items > len(items)
     return render_template(
@@ -473,7 +509,8 @@ def riwayat_page():
         items=items,
         filters=filters,
         active_kelas=active_kelas,
-        active_kelas_name=CLASS_DISPLAY.get(active_kelas, "") if active_kelas else "",
+        is_lot_filter=is_lot_filter,
+        active_kelas_name="Lot" if is_lot_filter else (CLASS_DISPLAY.get(active_kelas, "") if active_kelas else ""),
         page=page,
         has_more=has_more,
         total_items=total_items,
