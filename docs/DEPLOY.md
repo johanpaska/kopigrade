@@ -29,8 +29,8 @@ Pastikan seluruh artefak produksi sudah ter-commit di Git (dan folder besar tela
 
 1. File yang **WAJIB ikut di-push ke GitHub**:
    - Kode aplikasi: `app/`, `src/`, `wsgi.py`, `requirements.txt`, `requirements-dev.txt`, `requirements-train.txt`
-   - Model produksi ringan: `model/coffee_cnn.tflite` (2,36 MB), `model/labels.json`, `model/model_card.json` (serta `model/coffee_cnn.keras` 7,54 MB)
-   - Laporan & gambar statis: `app/static/reports/confusion_matrix.png`, `reports/`, `docs/`
+   - Model produksi & artefak v1.1 ringan: `model/coffee_cnn.tflite` (2,36 MB), `model/coffee_cnn_xai.tflite` (2,36 MB multi-output untuk Grad-CAM `b4_pool` + `probs`), `model/head_weights.npz` (134 KB bobot kepala `fc1` & `probs`), `model/morph_reference.json` (median referensi morfologi train set), `model/experiments.json`, `model/labels.json`, `model/model_card.json` (serta `model/coffee_cnn.keras` 7,54 MB)
+   - Sampel uji & laporan statis: `app/static/samples/` (8 citra sampel deterministik test set + `samples.json`), `app/static/reports/` (`confusion_matrix.png`, `confusion_matrix_norm.png`, `curves_comparison.png`, `curves_S2.png`), `reports/`, `docs/`
 2. Folder yang **TIDAK ikut di-push** (sudah diatur di `.gitignore`):
    - `data/` (dataset USK-Coffee mentah & processed)
    - `Dataset/` (dataset eksternal 17 kelas cacat)
@@ -172,9 +172,16 @@ Lalu buka tab **Web** dan klik **Reload `<username>.pythonanywhere.com`**.
 
 ### 6.2 Cara Mengganti Model CNN
 Jika tim melatih ulang model baru:
-1. Jalankan `python -m src.export --verify` di komputer lokal untuk menghasilkan `model/coffee_cnn.tflite`, `model/labels.json`, dan `model/model_card.json` yang baru serta memastikan uji paritas lulus.
-2. Commit dan push ketiga file tersebut ke GitHub.
-3. Di PythonAnywhere Bash Console, jalankan `cd ~/kopigrade && git pull`, lalu klik **Reload** di tab **Web** (agar worker memuat ulang singleton `Predictor`).
+1. Di komputer lokal, jalankan secara berurutan:
+   ```bash
+   python -m src.export --verify
+   python -m src.export_xai --verify
+   python -m src.morph_reference
+   python -m src.export_app_assets --samples --reports
+   ```
+   untuk menghasilkan `model/coffee_cnn.tflite`, `model/coffee_cnn_xai.tflite`, `model/head_weights.npz`, `model/morph_reference.json`, `model/experiments.json`, `model/labels.json`, `model/model_card.json`, serta aset statis sampel/grafik terbaru, dan memastikan seluruh uji paritas lulus.
+2. Commit dan push seluruh file tersebut ke GitHub.
+3. Di PythonAnywhere Bash Console, jalankan `cd ~/kopigrade && git pull`, lalu klik **Reload** di tab **Web** (agar worker memuat ulang singleton `Predictor` dan menerapkan migrasi skema database idempoten otomatis).
 
 ### 6.3 Catatan Penting Operasional Akun Free PythonAnywhere
 - **Perpanjangan 3 Bulanan (*Extend Web App*):** Akun *Free* PythonAnywhere mengharuskan pemilik akun menekan tombol **"Run until 3 months from today"** di tab **Web** minimal 1 kali setiap 3 bulan agar aplikasi tetap aktif.

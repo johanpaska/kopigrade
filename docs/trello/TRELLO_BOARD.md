@@ -1,7 +1,7 @@
 # Dokumentasi Scrum & Kartu Trello — Proyek KopiGrade (T7.3)
 
 > **Proyek:** KopiGrade — Klasifikasi Mutu Biji Kopi Arabika Menggunakan CNN Kustom Berbasis Web
-> **Metodologi:** Scrum (5 Sprint sesuai PRD §13 & TASKS §T7.3)
+> **Metodologi:** Scrum (6 Sprint sesuai PRD §13, TASKS §T7.3, & PRD v1.1 §12)
 
 ---
 
@@ -16,11 +16,11 @@
 
 ### Label Warna Trello:
 - **Hijau (`Dataset`):** `T1.1`–`T1.4`
-- **Biru (`Model CNN`):** `T2.1`–`T2.8`
-- **Oranye (`Web Backend`):** `T0.1`–`T0.3`, `T3.1`–`T3.8`
-- **Ungu (`Frontend & UI`):** `T4.1`–`T4.11`
-- **Kuning (`Testing & QA`):** `T5.1`–`T5.4`
-- **Merah (`Deploy & Docs`):** `T6.1`–`T6.6`, `T7.1`–`T7.3`
+- **Biru (`Model CNN`):** `T2.1`–`T2.8`, `T8.1`
+- **Oranye (`Web Backend`):** `T0.1`–`T0.3`, `T3.1`–`T3.8`, `T8.0`, `T8.2`, `T8.4`, `T8.6`, `T8.9`, `T8.12`
+- **Ungu (`Frontend & UI`):** `T4.1`–`T4.11`, `T8.3`, `T8.5`, `T8.7`, `T8.8`, `T8.10`, `T8.11`, `T8.13`
+- **Kuning (`Testing & QA`):** `T5.1`–`T5.4`, `T8.14`
+- **Merah (`Deploy & Docs`):** `T6.1`–`T6.6`, `T7.1`–`T7.3`, `T8.15`
 
 ---
 
@@ -91,4 +91,26 @@
 | :--- | :--- | :---: | :--- | :--- | :---: |
 | **T7.1: Dokumentasi `README.md`** | `Deploy & Docs` | Semua | `[x]` Arsitektur, screenshot 4 layar, metrik test set, cara jalan lokal & training ulang, sitasi, pernyataan tanpa pretrained | `README.md` | **DONE** |
 | **T7.2: Rekap kontribusi anggota (`CONTRIBUTION.md`)** | `Deploy & Docs` | Semua | `[x]` Tabel anggota → task ID → file utama → hash commit Git | `docs/CONTRIBUTION.md` | **DONE** |
-| **T7.3: Bahan & kartu Trello (`docs/trello/`)** | `Deploy & Docs` | Semua | `[x]` Pemetaan Sprint 1–5, kartu Trello + checklist + lampiran, serta file CSV impor Trello | `docs/trello/TRELLO_BOARD.md`, `docs/trello/trello_cards_import.csv` | **DONE** |
+| **T7.3: Bahan & kartu Trello (`docs/trello/`)** | `Deploy & Docs` | Semua | `[x]` Pemetaan Sprint 1–6, kartu Trello + checklist + lampiran, serta file CSV impor Trello | `docs/trello/TRELLO_BOARD.md`, `docs/trello/trello_cards_import.csv` | **DONE** |
+
+---
+
+### Sprint 6: Pengembangan 5 Fitur Tambahan Bernilai Tinggi (`F-12` s.d. `F-16` / PRD v1.1)
+| Judul Kartu Trello | Label | PIC | Checklist Acceptance Criteria | Lampiran Bukti (Attachments) | Status |
+| :--- | :--- | :---: | :--- | :--- | :---: |
+| **T8.0: PRD v1.1, config, & migrasi idempoten SQLite** | `Web Backend` | A2 | `[x]` `docs/PRD_v1.1.md` tersimpan<br/>`[x]` Migrasi kolom `batch_id`, `cam_json`, `morph_json`, `is_sample`, `sample_id` + tabel `batches` idempoten<br/>`[x]` `pytest tests/test_migration.py` 4 passed | Commit `589ec72` | **DONE** |
+| **T8.1: Export model TFLite multi-output XAI & bobot kepala** | `Model CNN` | A1 | `[x]` `model/coffee_cnn_xai.tflite` (2,36 MB) & `model/head_weights.npz` (134 KB)<br/>`[x]` Paritas 1.200 citra uji `100%` argmax, `max_cam_diff = 2,12e-6 < 1e-4` | `reports/xai_parity.json` (`6e4f53c`) | **DONE** |
+| **T8.2: Modul Grad-CAM analitik NumPy (`app/xai.py`)** | `Web Backend` | A1 & A2 | `[x]` `compute_gradcam` aturan rantai NumPy murni (tanpa library XAI eksternal)<br/>`[x]` `render_overlay` aspect-ratio aman | `app/xai.py`, `tests/test_xai.py` (`d2b47c0`) | **DONE** |
+| **T8.3: Route `/hasil/<id>/fokus.jpg` & UI toggle Area fokus AI** | `Frontend & UI` | A2 & A3 | `[x]` Single-interpreter di `Predictor`<br/>`[x]` Toggle `Foto` / `Area fokus AI` + `heat-legend` (`D11`) | `reports/visual_qa/v1_1/v1_1-hasil-fokus-mobile.png` (`de68916`) | **DONE** |
+| **T8.4: Ekstraksi fitur bentuk & warna (`app/morphology.py`)** | `Web Backend` | A1 & A2 | `[x]` Segmentasi Otsu 2D + LCC union-find (<5 ms)<br/>`[x]` `min_reliable_rate = 100,0%` (≥90%) pada 5.599 citra train | `model/morph_reference.json`, `reports/morph_audit.png` (`46b00d5`) | **DONE** |
+| **T8.5: Kartu UI Analisis bentuk & warna (`D13`)** | `Frontend & UI` | A3 | `[x]` 6 metrik `kv-list` + `.color-swatch` + median referensi latih<br/>`[x]` Fallback jujur saat `reliable = false` | `reports/visual_qa/v1_1/v1_1-hasil-foto-mobile.png` (`49b78a2`) | **DONE** |
+| **T8.6: Ekspor 8 sampel deterministik test set & endpoint `/sampel/<id>`** | `Web Backend` | A1 & A2 | `[x]` 8 sampel `Random(42)` dari `split == "test"` di `app/static/samples/`<br/>`[x]` `POST /sampel/<id>` & `POST /api/sample/<id>` | `app/static/samples/samples.json` (`2ffd403`) | **DONE** |
+| **T8.7: UI Coba Sampel Cepat di Sheet Tips & Panduan** | `Frontend & UI` | A3 | `[x]` 4 chip sampel di Sheet Tips (`D14`) & 8 kartu sampel di Panduan<br/>`[x]` Banner *ground truth* di Hasil (`D12`) | `reports/visual_qa/v1_1/v1_1-tips-samples-mobile.png` (`5b22bea`) | **DONE** |
+| **T8.8: Kartu interaktif halaman Panduan (`D16`)** | `Frontend & UI` | A3 | `[x]` Toggle Confusion Matrix `Jumlah`/`Persentase` + tabel metrik per kelas<br/>`[x]` Tabel eksperimen `S1`–`S3` + toggle kurva `Perbandingan`/`Kurva S2` | `reports/visual_qa/v1_1/v1_1-panduan-mobile.png` (`b1f3b3f`) | **DONE** |
+| **T8.9: Backend Mode Lot (`app/lot.py`) & filter Riwayat** | `Web Backend` | A2 | `[x]` `POST /api/lot`, `POST /api/predict` (`batch_id`), `POST /api/lot/<id>/selesai`, fallback `POST /lot`<br/>`[x]` Filter `/riwayat?kelas=lot` | `app/lot.py`, `tests/test_lot.py` (`e8e643f`) | **DONE** |
+| **T8.10: Layar Unggah Mode Lot (`/lot`) & antrian sekuensial JS** | `Frontend & UI` | A3 | `[x]` Dropzone 2–20 foto, grid thumbnail, bilah progres sekuensial `lot.js`<br/>`[x]` Tautan entri di layar Scan (`D10`) | `reports/visual_qa/v1_1/v1_1-lot-upload-mobile.png` (`207da42`) | **DONE** |
+| **T8.11: Layar Hasil Lot (`/lot/<id>`) & integrasi Riwayat** | `Frontend & UI` | A3 | `[x]` Komposisi lot, status `good`/`warn`/`bad`, disclaimer SNI 01-2907-2008<br/>`[x]` Navigasi balik `from=lot` | `reports/visual_qa/v1_1/v1_1-lot-hasil-warn-mobile.png` (`0957907`) | **DONE** |
+| **T8.12: Ekspor CSV Riwayat & Lot (`app/export.py`)** | `Web Backend` | A2 | `[x]` Format Excel Indonesia (UTF-8 BOM, `;`, CRLF, desimal koma)<br/>`[x]` Sanitasi injeksi formula CSV (`'`) | `app/export.py`, `tests/test_export_csv.py` (`c22c757`) | **DONE** |
+| **T8.13: Laporan siap cetak/PDF A4 (`print.css`)** | `Frontend & UI` | A3 | `[x]` `/hasil/<id>/laporan` & `/lot/<id>/laporan`<br/>`[x]` Stylesheet `@media print` A4 (`print.css`) | `reports/visual_qa/v1_1/v1_1-laporan-lot-a4.png` (`033493e`) | **DONE** |
+| **T8.14: Pengujian lengkap pytest, TC-21..TC-42, & Visual QA v1.1** | `Testing & QA` | A3 | `[x]` **42 passed**, coverage `app/` = **91,42%** (≥80%)<br/>`[x]` Black-box TC-21..TC-42 Valid & 14 screenshot Visual QA v1.1 (0 overflow) | Commit `b946f0f` | **DONE** |
+| **T8.15: Pembaruan dokumentasi akhir & Trello Sprint 6** | `Deploy & Docs` | Semua | `[x]` `README.md`, `TESTING.md`, `DEPLOY.md`, `CONTRIBUTION.md`, `TRELLO_BOARD.md`, `PROGRESS.md` diperbarui | `docs/` | **DONE** |

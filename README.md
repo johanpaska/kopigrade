@@ -12,13 +12,17 @@
 
 ---
 
-## 1. Tampilan Aplikasi (Sesuai Desain Figma)
+## 1. Tampilan Aplikasi (Sesuai Desain Figma & Fitur Tambahan v1.1)
 
-Aplikasi mengimplementasikan desain *mobile-first* (390×844 px, terpusat otomatis pada layar desktop) sesuai spesifikasi Figma:
+Aplikasi mengimplementasikan desain *mobile-first* (390×844 px, terpusat otomatis pada layar desktop) sesuai spesifikasi Figma beserta pengembangan fitur v1.1:
 
 | Layar 1: Scan (`/`) | Layar 2: Hasil (`/hasil/<id>`) | Layar 3: Riwayat (`/riwayat`) | Layar 4: Panduan (`/panduan`) |
 | :---: | :---: | :---: | :---: |
 | ![Layar Scan](reports/visual_qa/app-1-scan.png) | ![Layar Hasil](reports/visual_qa/app-2-hasil.png) | ![Layar Riwayat](reports/visual_qa/app-3-riwayat.png) | ![Layar Panduan](reports/visual_qa/app-4-panduan.png) |
+
+| Area Fokus AI Grad-CAM (`F-12`) & Morfologi (`F-16`) | Mode Lot Batch Grading (`F-13`) | Panduan Interaktif & Sampel Uji (`F-15`) | Laporan Cetak A4 (`F-14`) |
+| :---: | :---: | :---: | :---: |
+| ![Area Fokus AI](reports/visual_qa/v1_1/v1_1-hasil-fokus-mobile.png) | ![Hasil Lot](reports/visual_qa/v1_1/v1_1-lot-hasil-warn-mobile.png) | ![Panduan Interaktif](reports/visual_qa/v1_1/v1_1-panduan-mobile.png) | ![Laporan Cetak A4](reports/visual_qa/v1_1/v1_1-laporan-lot-a4.png) |
 
 ---
 
@@ -28,8 +32,13 @@ Aplikasi mengimplementasikan desain *mobile-first* (390×844 px, terpusat otomat
 2. **Klasifikasi Mutu 4 Kelas Real-Time:** Menampilkan kelas mutu utama, persentase keyakinan (`Yakin 92,4%`), dan grafik batang probabilitas keempat kelas yang diurutkan menurun.
 3. **Deskripsi & Rekomendasi Penanganan Pasca-Panen (F-04):** Setiap kelas dilengkapi penjelasan ciri fisik dan rekomendasi sortasi/penyimpanan.
 4. **Deteksi Keyakinan Rendah / *Low Confidence* (< 60%, F-05):** Menampilkan peringatan otomatis apabila foto kurang fokus, pencahayaan buruk, atau objek bukan biji kopi tunggal.
-5. **Manajemen Riwayat Eksplisit & Filter per Kelas:** Simpan hasil ke SQLite, filter riwayat berdasarkan `Semua` / `Premium` / `Longberry` / `Peaberry` / `Defect`, hapus riwayat, serta pembersihan otomatis untuk hasil yang tidak disimpan setelah 24 jam (`flask purge-unsaved`).
-6. **Transparansi Model & Panduan Foto:** Menyajikan panduan pengambilan foto, spesifikasi arsitektur CNN, metrik evaluasi test set, dan *Confusion Matrix* interaktif.
+5. **Manajemen Riwayat Eksplisit & Filter per Kelas:** Simpan hasil ke SQLite, filter riwayat berdasarkan `Semua` / `Premium` / `Longberry` / `Peaberry` / `Defect` / `Lot`, hapus riwayat, serta pembersihan otomatis untuk hasil yang tidak disimpan setelah 24 jam (`flask purge-unsaved`).
+6. **Transparansi Model & Panduan Interaktif (`F-15`):** Menyajikan panduan pengambilan foto, spesifikasi arsitektur CNN, tabel metrik per kelas, toggle *Confusion Matrix* (`Jumlah` / `Persentase`), tabel perbandingan eksperimen `S1`–`S3`, serta toggle kurva pelatihan (`Perbandingan` / `Kurva S2`).
+7. **Area Fokus AI / Grad-CAM Analitik (`F-12`):** Visualisasi *heatmap* area citra yang paling memengaruhi keputusan model CNN kustom (`b4_pool` `8×8×256` + aturan rantai NumPy murni tanpa library XAI eksternal) dengan toggle `Foto` / `Area fokus AI`.
+8. **Mode Lot / Batch Grading (`F-13`):** Pemeriksaan 2–20 foto biji kopi secara berurutan dengan bilah progres hidup, ringkasan komposisi mutu lot, status indikatif (`Lot baik` ≤ 5% defect, `Perlu sortasi ringan` ≤ 15% defect, `Cacat tinggi` > 15% defect), serta penafian (*disclaimer*) SNI 01-2907-2008.
+9. **Ekspor CSV & Laporan Cetak/PDF A4 (`F-14`):** Unduhan CSV berformat Excel Indonesia (UTF-8 BOM, pemisah `;`, desimal koma, proteksi injeksi formula) untuk Riwayat dan Lot, serta halaman laporan pemeriksaan siap cetak A4 (`/hasil/<id>/laporan` & `/lot/<id>/laporan`).
+10. **Coba Sampel Cepat dari Test Set (`F-15`):** 8 citra sampel deterministik (`seed=42`) dari *held-out test set* yang dapat diuji 1-klik dari Sheet Tips maupun halaman Panduan, lengkap dengan banner pembanding kelas asli (*ground truth*).
+11. **Analisis Bentuk & Warna Pendukung (`F-16`):** Ekstraksi fitur morfologi & warna klasik (rasio panjang:lebar *eigenvalue* momen pusat, kebulatan, luas objek, warna rata-rata RGB/HEX, kecerahan, proporsi area gelap) menggunakan NumPy murni sebagai informasi pendukung keputusan CNN.
 
 ---
 
@@ -38,10 +47,10 @@ Aplikasi mengimplementasikan desain *mobile-first* (390×844 px, terpusat otomat
 | Komponen | Teknologi |
 | :--- | :--- |
 | **Deep Learning & Training** | Python 3.12, Keras 3.15 / TensorFlow 2.21, NumPy, scikit-learn, Matplotlib, Seaborn |
-| **Inferensi Produksi** | TensorFlow Lite (`coffee_cnn.tflite`, **2,36 MB**, float32 XNNPACK CPU delegate / `ai-edge-litert`) |
-| **Backend Web** | Flask 3.1, SQLite3 (`app/schema.sql`), Pillow (validasi & EXIF transpose) |
-| **Frontend** | HTML5 Semantik (Jinja2), Vanilla CSS Custom Properties (`tokens.css`), Vanilla JS (WebRTC Camera & Fetch API) |
-| **Pengujian (QA)** | `pytest` & `pytest-cov` (24 unit/integration tests, coverage `app/` **90,54%**), Playwright Visual QA |
+| **Inferensi Produksi & XAI** | TensorFlow Lite multi-output (`coffee_cnn_xai.tflite`, **2,36 MB** + `head_weights.npz` **134 KB**, float32 XNNPACK CPU delegate / `ai-edge-litert`) |
+| **Backend Web** | Flask 3.1, SQLite3 (`app/schema.sql` + migrasi idempoten), Pillow (validasi & EXIF transpose) |
+| **Frontend** | HTML5 Semantik (Jinja2), Vanilla CSS Custom Properties (`tokens.css`, `print.css`), Vanilla JS (WebRTC Camera, Sequential Lot Queue & Fetch API) |
+| **Pengujian (QA)** | `pytest` & `pytest-cov` (**42 unit/integration tests**, coverage `app/` **91,42%**), 42 skenario Black-Box Testing, Playwright Visual QA |
 | **Deployment** | PythonAnywhere (WSGI + Virtualenv) |
 
 ---
@@ -67,7 +76,7 @@ flowchart LR
 | **Blok Konvolusi 3** | `(None, 16, 16, 128)` | `2 × [Conv2D(128, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2) → Dropout(0.30)` |
 | **Blok Konvolusi 4** | `(None, 8, 8, 256)` | `1 × [Conv2D(256, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2)` |
 | **Kepala Klasifikasi** | `(None, 4)` | `GlobalAveragePooling2D → Dense(128, ReLU) → Dropout(0.50) → Dense(4, Softmax)` |
-| **Total Parameter** | **617.700** | Trainable: `616.228` · Non-trainable (BN): `1.472` · Ukuran TFLite: **2,36 MB** |
+| **Total Parameter** | **617.700** | Trainable: `616.292` · Non-trainable (BN): `1.408` · Ukuran TFLite: **2,36 MB** |
 
 ---
 
@@ -143,6 +152,15 @@ python -m src.evaluate --variant S2
 
 # 6. Export ke TFLite produksi & verifikasi paritas 100%
 python -m src.export --variant S2 --verify
+
+# 7. Export model multi-output XAI (coffee_cnn_xai.tflite + head_weights.npz) & verifikasi paritas 1.200 citra uji
+python -m src.export_xai --verify
+
+# 8. Hitung statistik referensi morfologi pada train split (morph_reference.json) & audit kualitas segmentasi
+python -m src.morph_reference
+
+# 9. Ekspor 8 sampel deterministik test set & aset laporan interaktif ke app/static/
+python -m src.export_app_assets --samples --reports
 ```
 
 ---
@@ -151,15 +169,15 @@ python -m src.export --variant S2 --verify
 
 ```text
 AIT/
-├── app/                        # Aplikasi web Flask (factory, routes, API, SQLite, predictor, templates, static)
+├── app/                        # Aplikasi web Flask (factory, routes, API, lot, xai, morphology, export, SQLite, templates, static)
 ├── design/                     # Referensi screenshot & aset SVG asli dari Figma
-├── docs/                       # Dokumentasi proyek (PRD, TASKS, PROGRESS, TESTING, DEPLOY, CONTRIBUTION, trello/)
+├── docs/                       # Dokumentasi proyek (PRD, PRD_v1.1, TASKS, PROGRESS, TESTING, DEPLOY, CONTRIBUTION, trello/)
 ├── experiments/                # Log history.csv & config.json eksperimen S1, S2, S3
-├── model/                      # Model produksi (coffee_cnn.tflite, coffee_cnn.keras, labels.json, model_card.json)
+├── model/                      # Model produksi (coffee_cnn.tflite, coffee_cnn_xai.tflite, head_weights.npz, morph_reference.json, experiments.json, labels.json, model_card.json)
 ├── notebooks/                  # Notebook dokumentasi pelatihan (training_cnn.ipynb)
-├── reports/                    # Grafik EDA, kurva training, confusion matrix, classification report, visual QA
-├── src/                        # Modul ML (config, preprocess, prepare_data, data, model, train, evaluate, export, eda)
-├── tests/                      # 24 unit & integration tests (pytest) + fixtures
+├── reports/                    # Grafik EDA, kurva training, confusion matrix, xai_parity.json, morph_audit.png, visual QA
+├── src/                        # Modul ML (config, preprocess, prepare_data, data, model, train, evaluate, export, export_xai, morph_reference, export_app_assets, eda)
+├── tests/                      # 42 unit & integration tests (pytest) + fixtures
 ├── wsgi.py                     # Entrypoint WSGI (lokal & PythonAnywhere)
 ├── requirements.txt            # Dependensi produksi ringan
 ├── requirements-train.txt      # Dependensi pelatihan CNN
@@ -172,9 +190,9 @@ AIT/
 
 | Kode | Nama Anggota | Peran Utama | Modul & Tanggung Jawab |
 | :---: | :--- | :--- | :--- |
-| **A1** | **Johan Paska Situngkir** | Product Owner & ML Engineer | Akuisisi & audit dataset USK-Coffee, preprocessing `128×128`, desain & pelatihan CNN kustom (`S1`–`S3`), evaluasi test set, export TFLite (`src/`, `notebooks/`) |
-| **A2** | **Rafiq (Anggota 2)** | Scrum Master & Backend Engineer | App factory Flask, skema & CRUD SQLite, REST API `/api/predict`, singleton `Predictor`, CLI pembersihan, konfigurasi WSGI & deploy PythonAnywhere (`app/`, `wsgi.py`, `docs/DEPLOY.md`) |
-| **A3** | **Anggota 3** | UI/UX, Frontend Engineer & QA | Implementasi antarmuka sesuai Figma, kamera WebRTC & crop persegi, Sheet Tips, responsivitas, unit/integration testing `pytest`, black-box testing & visual QA (`app/templates/`, `app/static/`, `tests/`, `docs/TESTING.md`) |
+| **A1** | **Johan Paska Situngkir** | Product Owner & ML Engineer | Akuisisi & audit dataset USK-Coffee, preprocessing `128×128`, desain & pelatihan CNN kustom (`S1`–`S3`), evaluasi test set, export TFLite & XAI multi-output, referensi morfologi, ekspor sampel test set (`src/`, `notebooks/`) |
+| **A2** | **Rafiq (Anggota 2)** | Scrum Master & Backend Engineer | App factory Flask, skema & migrasi SQLite, REST API `/api/predict`, Mode Lot (`app/lot.py`), ekspor CSV (`app/export.py`), singleton `Predictor` + XAI (`app/xai.py`), CLI pembersihan, deploy PythonAnywhere (`app/`, `wsgi.py`, `docs/DEPLOY.md`) |
+| **A3** | **Anggota 3** | UI/UX, Frontend Engineer & QA | Implementasi antarmuka sesuai Figma, kamera WebRTC, UI Mode Lot, toggle Area Fokus AI, kartu morfologi (`app/morphology.py`), laporan cetak A4 (`print.css`), Panduan interaktif, unit/integration testing `pytest` (42 tests), black-box testing TC-01..TC-42 & visual QA (`app/templates/`, `app/static/`, `tests/`, `docs/TESTING.md`) |
 
 *(Rincian kontribusi per task dan commit tersedia di [`docs/CONTRIBUTION.md`](docs/CONTRIBUTION.md)).*
 
@@ -187,4 +205,4 @@ AIT/
    - Arboleda, E. R., Fajardo, A. C., & Medina, R. P. (2021–2023). *Classification of coffee bean species and defects using image processing and deep learning*.
    - Huang, N.-F., Chou, D.-L., Lee, C.-A., & Wu, F.-P. (2020/2022). *Smart agriculture: real-time classification of green coffee beans by using a convolutional neural network*. IET Smart Cities.
    - Janandi, R., & Cenggoro, T. W. (2020/2022). *An implementation of Convolutional Neural Network for coffee beans quality classification in a mobile information system*.
-   -hs/ComVis Lab USK (2022–2024). *USK-Coffee: A Multi-Class Green Arabica Coffee Bean Dataset for Deep Learning Classification*.
+   - Febriana, A., Muchtar, K., Dawood, R., & Lin, C.-Y. (2022). *USK-CoffeeDataset: A Multi-Class Green Arabica Coffee Bean Dataset for Deep Learning*. IEEE International Conference on Cybernetics and Computational Intelligence (CyberneticsCom) / ComVis Lab Universitas Syiah Kuala.

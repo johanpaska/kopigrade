@@ -29,7 +29,7 @@ Sebanyak 20 citra per kelas (`premium`, `longberry`, `peaberry`, `defect`) diuji
 
 ## 2. Pengujian 50 Citra Eksternal dari Folder `Dataset/` (17 Kelas Cacat)
 
-Folder `Dataset/` berisi citra biji kopi cacat dari sumber akuisisi yang berbeda (17 sub-kategori cacat seperti *Full Black*, *Partial Black*, *Severe Insect Damage*, *Slight Insect Damage*, *Cut*, *Broken*, *Dry Cherry*, *Floater*, *Partial Sour*, *Immature*, *Fungus Damage*, *Husk*, *Parchment*, *Shell*, *Shrunk*, *Withered*). Karena seluruh citra pada folder tersebut merupakan biji cacat, ekspektasi idealnya adalah model memprediksi kelas **`defect`**.
+Folder `Dataset/` berisi citra biji kopi cacat dari sumber akuisisi yang berbeda (17 sub-kategori cacat sesuai nama folder asli: `Broken`, `Cut`, `Dry Cherry`, `Fade`, `Floater`, `Full Black`, `Full Sour`, `Fungus Damange`, `Husk`, `Immature`, `Parchment`, `Partial Black`, `Partial Sour`, `Severe Insect Damange`, `Shell`, `Slight Insect Damage`, dan `Withered`). Karena seluruh citra pada folder tersebut merupakan biji cacat, ekspektasi idealnya adalah model memprediksi kelas **`defect`**.
 
 ### Ringkasan Hasil Prediksi (50 Citra Acak `Dataset/`)
 

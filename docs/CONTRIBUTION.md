@@ -54,12 +54,28 @@
 | **A3** | `T5.2`–`T5.3` | Black-box testing TC-01..TC-20 & uji performa `/api/predict` | `docs/TESTING.md`, `reports/testing_perf_realworld.json` | `8f2eecb` |
 | **A3** | `T5.4` | Uji citra dunia nyata & analisis domain shift | `reports/realworld_test.md` | `8003289` |
 | **A2** | `T6.1`, `T6.6` | Spike runtime TFLite & panduan lengkap deploy PythonAnywhere | `docs/DEPLOY.md`, `requirements.txt` | `5930c20` |
-| **Semua** | `T7.1`–`T7.3` | Dokumentasi `README.md`, `CONTRIBUTION.md`, & artefak Trello | `README.md`, `docs/CONTRIBUTION.md`, `docs/trello/` | *(commit terbaru)* |
+| **Semua** | `T7.1`–`T7.3` | Dokumentasi `README.md`, `CONTRIBUTION.md`, & artefak Trello | `README.md`, `docs/CONTRIBUTION.md`, `docs/trello/` | `3371783` |
+| **A2** | `T8.0` | Salin PRD v1.1, konfigurasi `app/config.py`, & migrasi idempoten SQLite | `docs/PRD_v1.1.md`, `app/config.py`, `app/schema.sql`, `app/database.py`, `tests/test_migration.py` | `589ec72` |
+| **A1** | `T8.1` | Export model TFLite multi-output XAI (`b4_pool` + `probs`) & paritas 1.200 citra uji | `src/export_xai.py`, `model/coffee_cnn_xai.tflite`, `model/head_weights.npz`, `reports/xai_parity.json` | `6e4f53c` |
+| **A1 & A2** | `T8.2` | Modul komputasi Grad-CAM analitik NumPy & render overlay (`app/xai.py`) | `app/xai.py`, `tests/test_xai.py` | `d2b47c0` |
+| **A2 & A3** | `T8.3` | Integrasi XAI ke `Predictor`, route `/hasil/<id>/fokus.jpg`, & UI toggle `Area fokus AI` | `app/predictor.py`, `app/routes.py`, `app/templates/partials/view_toggle.html`, `app/templates/hasil.html`, `app/static/js/hasil.js` | `de68916` |
+| **A1 & A2** | `T8.4` | Modul ekstraksi fitur bentuk & warna (`app/morphology.py`) & referensi train set (`100%` reliable) | `app/morphology.py`, `src/morph_reference.py`, `model/morph_reference.json`, `reports/morph_audit.png`, `tests/test_morphology.py` | `46b00d5` |
+| **A3** | `T8.5` | Kartu UI *"Analisis bentuk & warna"* pada layar Hasil (`D13`) | `app/templates/hasil.html`, `app/routes.py`, `tests/test_morphology.py` | `49b78a2` |
+| **A1 & A2** | `T8.6` | Ekspor 8 sampel deterministik test set, aset grafik Panduan, & endpoint `/sampel/<id>` | `src/export_app_assets.py`, `app/static/samples/`, `app/static/reports/`, `model/experiments.json`, `tests/test_samples.py` | `2ffd403` |
+| **A3** | `T8.7` | UI Coba Sampel Cepat di Sheet Tips (`D14`), halaman Panduan, & banner *ground truth* (`D12`) | `app/templates/partials/sample_chips.html`, `app/templates/partials/tips_sheet.html`, `app/templates/hasil.html` | `5b22bea` |
+| **A3** | `T8.8` | Pembaruan interaktif halaman Panduan (toggle Confusion Matrix, tabel per kelas, tabel S1–S3, toggle kurva) | `app/routes.py`, `app/templates/panduan.html`, `app/static/js/panduan.js`, `tests/test_samples.py` | `b1f3b3f` |
+| **A2** | `T8.9` | Backend Mode Lot (`app/lot.py`), integrasi `batch_id` di `/api/predict`, & filter `/riwayat?kelas=lot` | `app/lot.py`, `app/api.py`, `app/routes.py`, `tests/test_lot.py` | `e8e643f` |
+| **A3** | `T8.10` | Layar Unggah Mode Lot (`/lot`), antrian sekuensial `lot.js`, & tautan entri di layar Scan (`D10`) | `app/templates/lot.html`, `app/static/js/lot.js`, `app/templates/scan.html` | `207da42` |
+| **A3** | `T8.11` | Layar Hasil Lot (`/lot/<id>`), disclaimer SNI 01-2907-2008, & integrasi tampilan Lot di Riwayat | `app/templates/lot_hasil.html`, `app/templates/riwayat.html`, `app/templates/hasil.html` | `0957907` |
+| **A2** | `T8.12` | Modul ekspor CSV Excel Indonesia + proteksi CSV injection (`/riwayat/unduh.csv` & `/lot/<id>/unduh.csv`) | `app/export.py`, `app/routes.py`, `app/lot.py`, `tests/test_export_csv.py` | `c22c757` |
+| **A3** | `T8.13` | Halaman laporan siap cetak/PDF A4 (`/hasil/<id>/laporan` & `/lot/<id>/laporan`) + `print.css` | `app/static/css/print.css`, `app/templates/laporan_hasil.html`, `app/templates/laporan_lot.html`, `tests/test_export_csv.py` | `033493e` |
+| **A3** | `T8.14` | Pengujian lengkap `pytest` (42 passed, coverage `app/` 91,42%), black-box TC-21..TC-42, & Visual QA v1.1 | `tests/test_model.py`, `reports/visual_qa/v1_1/` | `b946f0f` |
+| **Semua** | `T8.15` | Pembaruan dokumentasi `README.md`, `TESTING.md`, `DEPLOY.md`, `CONTRIBUTION.md`, Trello Sprint 6, & `PROGRESS.md` | `README.md`, `docs/TESTING.md`, `docs/DEPLOY.md`, `docs/CONTRIBUTION.md`, `docs/trello/`, `reports/realworld_test.md` | *(commit terbaru)* |
 
 ---
 
 ## 3. Ringkasan Statistik Kontribusi per Anggota
 
-- **A1 (ML Engineer):** 12 Task utama selesai (`T1.1`–`T1.4`, `T2.1`–`T2.8`) — mencakup 100% pipeline data, desain arsitektur CNN kustom, pelatihan 3 skenario, evaluasi test set, export TFLite, dan notebook pelatihan.
-- **A2 (Backend & Deploy):** 13 Task utama selesai/siap (`T0.1`–`T0.3`, `T3.1`–`T3.8`, `T6.1`–`T6.6`) — mencakup 100% arsitektur Flask, SQLite, REST API, keamanan CSRF/upload, CLI, dan kesiapan deploy PythonAnywhere.
-- **A3 (Frontend & QA):** 15 Task utama selesai (`T4.1`–`T4.11`, `T5.1`–`T5.4`) — mencakup 100% implementasi UI sesuai Figma, kamera WebRTC, aksesibilitas, visual QA, 24 automated pytest tests (coverage 90,54%), dan 20 skenario black-box testing.
+- **A1 (ML Engineer):** 16 Task selesai (`T1.1`–`T1.4`, `T2.1`–`T2.8`, `T8.1`, `T8.2`, `T8.4`, `T8.6`) — mencakup 100% pipeline data, desain arsitektur CNN kustom, pelatihan 3 skenario, evaluasi test set, export TFLite & model multi-output XAI (`coffee_cnn_xai.tflite` + `head_weights.npz`), referensi morfologi (`morph_reference.json`), dan ekspor sampel deterministik test set.
+- **A2 (Backend & Deploy):** 20 Task selesai/siap (`T0.1`–`T0.3`, `T3.1`–`T3.8`, `T6.1`–`T6.6`, `T8.0`, `T8.2`–`T8.4`, `T8.6`, `T8.9`, `T8.12`) — mencakup 100% arsitektur Flask, migrasi SQLite idempoten, REST API, Mode Lot backend (`app/lot.py`), ekspor CSV (`app/export.py`), komputasi XAI (`app/xai.py`), keamanan CSRF/upload, CLI, dan kesiapan deploy PythonAnywhere.
+- **A3 (Frontend & QA):** 23 Task selesai (`T4.1`–`T4.11`, `T5.1`–`T5.4`, `T8.3`, `T8.5`, `T8.7`, `T8.8`, `T8.10`, `T8.11`, `T8.13`, `T8.14`) — mencakup 100% implementasi UI sesuai Figma & zona ekstensi v1.1 (`D10`–`D16`), kamera WebRTC, Mode Lot UI (`lot.js`), laporan cetak A4 (`print.css`), aksesibilitas, visual QA, 42 automated pytest tests (coverage `app/` 91,42%), dan 42 skenario black-box testing (`TC-01`–`TC-42`).
