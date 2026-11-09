@@ -67,6 +67,18 @@
     </div>
   {% endif %}
 
+  {% if sample_banner %}
+    <div class="hasil-banner-wrap" data-name="Banner sampel">
+      <div class="info-banner info-banner--{{ sample_banner.variant }}" role="status">
+        {% if sample_banner.match %}
+          Sampel test set · kelas asli <strong>{{ sample_banner.true_name }}</strong> · prediksi sesuai ✓
+        {% else %}
+          Sampel test set · kelas asli <strong>{{ sample_banner.true_name }}</strong> · prediksi tidak sesuai ✗
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
   {% if pred.low_confidence %}
     <div class="hasil-banner-wrap">
       <div class="banner-low-confidence" role="alert">

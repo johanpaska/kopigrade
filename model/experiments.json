@@ -1,0 +1,38 @@
+[
+  {
+    "variant": "S1",
+    "params": 4288196,
+    "augment": false,
+    "epochs_ran": 26,
+    "best_epoch": 16,
+    "best_val_acc": 0.849167,
+    "max_val_acc": 0.863333,
+    "best_val_loss": 0.433576,
+    "train_time_sec": 289.11,
+    "selected": false
+  },
+  {
+    "variant": "S2",
+    "params": 617700,
+    "augment": false,
+    "epochs_ran": 50,
+    "best_epoch": 44,
+    "best_val_acc": 0.950833,
+    "max_val_acc": 0.953333,
+    "best_val_loss": 0.134537,
+    "train_time_sec": 1496.81,
+    "selected": true
+  },
+  {
+    "variant": "S3",
+    "params": 617700,
+    "augment": true,
+    "epochs_ran": 43,
+    "best_epoch": 33,
+    "best_val_acc": 0.8675,
+    "max_val_acc": 0.8675,
+    "best_val_loss": 0.375559,
+    "train_time_sec": 1570.95,
+    "selected": false
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "premium-1",
+    "key": "premium",
+    "name": "Premium",
+    "index": 1,
+    "file": "premium_1.png",
+    "split": "test",
+    "sha1": "f9c9c073e8a4e5f10489a90fd5d0419664b838f3",
+    "source_filepath": "data/processed/premium/premium_test_1943.png"
+  },
+  {
+    "id": "premium-2",
+    "key": "premium",
+    "name": "Premium",
+    "index": 2,
+    "file": "premium_2.png",
+    "split": "test",
+    "sha1": "be420ebc3c68c0b362fbeeee183fc328ef80b260",
+    "source_filepath": "data/processed/premium/premium_test_1715.png"
+  },
+  {
+    "id": "longberry-1",
+    "key": "longberry",
+    "name": "Longberry",
+    "index": 1,
+    "file": "longberry_1.png",
+    "split": "test",
+    "sha1": "1be8af214039599f9bff42acdcb765fdbfef6f2c",
+    "source_filepath": "data/processed/longberry/longberry_train_405.png"
+  },
+  {
+    "id": "longberry-2",
+    "key": "longberry",
+    "name": "Longberry",
+    "index": 2,
+    "file": "longberry_2.png",
+    "split": "test",
+    "sha1": "42ad5ea1b0e91f130a3404bbf41017abeed55427",
+    "source_filepath": "data/processed/longberry/longberry_train_349.png"
+  },
+  {
+    "id": "peaberry-1",
+    "key": "peaberry",
+    "name": "Peaberry",
+    "index": 1,
+    "file": "peaberry_1.png",
+    "split": "test",
+    "sha1": "bb1279906a3ff49fc16143faaaf707fdf61da47d",
+    "source_filepath": "data/processed/peaberry/peaberry_train_275.png"
+  },
+  {
+    "id": "peaberry-2",
+    "key": "peaberry",
+    "name": "Peaberry",
+    "index": 2,
+    "file": "peaberry_2.png",
+    "split": "test",
+    "sha1": "9950c67a9980504624cec85841df602d03af7793",
+    "source_filepath": "data/processed/peaberry/peaberry_train_1039.png"
+  },
+  {
+    "id": "defect-1",
+    "key": "defect",
+    "name": "Defect",
+    "index": 1,
+    "file": "defect_1.png",
+    "split": "test",
+    "sha1": "d6ed340d433de545aca3d38f264757637e0f281c",
+    "source_filepath": "data/processed/defect/defect_train_10.png"
+  },
+  {
+    "id": "defect-2",
+    "key": "defect",
+    "name": "Defect",
+    "index": 2,
+    "file": "defect_2.png",
+    "split": "test",
+    "sha1": "250fd01fece2b496c01686cf66b1e9675f735348",
+    "source_filepath": "data/processed/defect/defect_val_1510.png"
+  }
+]

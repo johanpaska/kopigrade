@@ -9,6 +9,7 @@ from flask import Blueprint, current_app, jsonify, request, url_for
 
 from app.database import insert_prediction
 from app.predictor import get_predictor
+from app.routes import run_sample_prediction
 from app.storage import UploadError, save_upload, validate_upload
 from app.utils import verify_csrf
 
@@ -124,6 +125,69 @@ def api_predict():
         )
     except Exception as exc:
         current_app.logger.exception("Error pada api_predict: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "server_error",
+                        "message": "Terjadi kesalahan, coba lagi.",
+                    }
+                }
+            ),
+            500,
+        )
+
+
+@api_bp.post("/sample/<sample_id>")
+def api_sample_predict(sample_id: str):
+    """Endpoint JSON untuk prediksi cepat memakai citra sampel dari manifest (FR-15.2)."""
+    if not verify_csrf():
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "csrf_invalid",
+                        "message": "Sesi keamanan kedaluwarsa, muat ulang halaman.",
+                    }
+                }
+            ),
+            400,
+        )
+    try:
+        pred_id, result = run_sample_prediction(sample_id)
+        return (
+            jsonify(
+                {
+                    "id": pred_id,
+                    "result_url": url_for("main.hasil_page", pred_id=pred_id),
+                    "label": {
+                        "key": result["label_key"],
+                        "name": result["label_name"],
+                        "mutu": result["mutu"],
+                    },
+                    "confidence": result["confidence"],
+                    "confidence_text": result["confidence_text"],
+                    "probabilities": result["probabilities"],
+                    "low_confidence": result["low_confidence"],
+                    "inference_ms": result["inference_ms"],
+                }
+            ),
+            200,
+        )
+    except LookupError:
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "bad_sample",
+                        "message": "Sampel tidak ditemukan.",
+                    }
+                }
+            ),
+            404,
+        )
+    except Exception as exc:
+        current_app.logger.exception("Error pada api_sample_predict: %s", exc)
         return (
             jsonify(
                 {

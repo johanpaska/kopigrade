@@ -55,6 +55,65 @@ def _load_labels_and_card() -> tuple[list[dict], dict]:
     return labels, card
 
 
+def load_samples_manifest() -> list[dict]:
+    """Memuat manifest sampel dari app/static/samples/samples.json."""
+    manifest_path = Path(current_app.config.get("SAMPLES_MANIFEST_PATH", "app/static/samples/samples.json"))
+    if not manifest_path.exists():
+        return []
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def run_sample_prediction(sample_id: str) -> tuple[str, dict]:
+    """Menjalankan prediksi pada sampel test set berdasarkan sample_id dari manifest (FR-15.2)."""
+    manifest = load_samples_manifest()
+    entry = next((item for item in manifest if item.get("id") == sample_id), None)
+    if entry is None:
+        raise LookupError("Sampel tidak ditemukan.")
+
+    samples_dir = Path(current_app.config.get("SAMPLES_MANIFEST_PATH", "app/static/samples/samples.json")).resolve().parent
+    sample_file = (samples_dir / str(entry["file"])).resolve()
+    if sample_file.parent != samples_dir or not sample_file.is_file():
+        raise LookupError("File sampel tidak ditemukan.")
+
+    raw_bytes = sample_file.read_bytes()
+    image_file, thumb_file = save_upload(raw_bytes, Path(current_app.config["UPLOAD_DIR"]))
+    predictor = get_predictor()
+    result = predictor.predict(raw_bytes)
+
+    pred_id = uuid.uuid4().hex
+    insert_prediction(
+        {
+            "id": pred_id,
+            "image_file": image_file,
+            "thumb_file": thumb_file,
+            "label_key": result["label_key"],
+            "confidence": result["confidence"],
+            "probabilities": result["probabilities"],
+            "low_confidence": result["low_confidence"],
+            "inference_ms": result["inference_ms"],
+            "model_version": result["model_version"],
+            "saved": False,
+            "cam": result.get("cam"),
+            "morph": result.get("morph"),
+            "source": "sample",
+            "true_label": str(entry["key"]),
+        }
+    )
+    current_app.logger.info(
+        "sample_predict sample=%s id=%s true=%s pred=%s conf=%.4f",
+        sample_id,
+        pred_id,
+        entry["key"],
+        result["label_key"],
+        result["confidence"],
+    )
+    return pred_id, result
+
+
 def _format_morph_view(morph_raw: dict | None) -> dict | None:
     """Menyiapkan data tampilan kartu Analisis Bentuk & Warna (§8.4)."""
     if not current_app.config.get("MORPH_ENABLED", True):
@@ -160,6 +219,23 @@ def predict_form():
         return redirect(url_for("main.scan_page"))
 
 
+@main_bp.post("/sampel/<sample_id>")
+def sample_predict_form(sample_id: str):
+    """Menjalankan prediksi cepat 1-klik menggunakan foto sampel test set (FR-15.2)."""
+    if not verify_csrf():
+        flash("Sesi keamanan kedaluwarsa, silakan coba lagi.", "error")
+        return redirect(url_for("main.scan_page"))
+    try:
+        pred_id, _ = run_sample_prediction(sample_id)
+        return redirect(url_for("main.hasil_page", pred_id=pred_id))
+    except LookupError:
+        abort(404)
+    except Exception as exc:
+        current_app.logger.exception("Error pada sample_predict_form: %s", exc)
+        flash("Terjadi kesalahan saat menganalisis sampel, coba lagi.", "error")
+        return redirect(url_for("main.scan_page"))
+
+
 @main_bp.get("/hasil/<pred_id>")
 def hasil_page(pred_id: str):
     """Layar 2: Hasil Klasifikasi."""
@@ -238,6 +314,18 @@ def hasil_page(pred_id: str):
             },
         ]
 
+    # Sample ground-truth banner (FR-15.3)
+    sample_banner = None
+    if record.get("source") == "sample" and record.get("true_label"):
+        true_key = str(record["true_label"])
+        true_name = CLASS_DISPLAY.get(true_key, true_key.capitalize())
+        is_match = record["label_key"] == true_key
+        sample_banner = {
+            "match": is_match,
+            "variant": "good" if is_match else "bad",
+            "true_name": true_name,
+        }
+
     return render_template(
         "hasil.html",
         page_title="Hasil klasifikasi",
@@ -260,6 +348,7 @@ def hasil_page(pred_id: str):
         active_img_alt=fokus_alt if active_tampilan == "fokus" else photo_alt,
         view_toggle_options=view_toggle_options,
         morph_view=_format_morph_view(record.get("morph")),
+        sample_banner=sample_banner,
     )
 
 
