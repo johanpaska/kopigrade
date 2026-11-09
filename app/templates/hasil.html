@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from 'partials/chip.html' import chip_class %}
+{% from 'partials/view_toggle.html' import render_view_toggle %}
 
 {% block content %}
 <div class="page-hasil" data-name="2. Hasil">
@@ -18,8 +19,9 @@
   <div class="hasil-photo-wrap" data-name="Foto wrap">
     <div class="hasil-photo-box" data-name="Foto dianalisis">
       {% if pred.image_file %}
-        <img src="{{ url_for('main.media_file', kind='image', filename=pred.image_file) }}"
-             alt="Foto biji kopi yang dianalisis"
+        <img id="hasil-main-img"
+             src="{{ active_img_src }}"
+             alt="{{ active_img_alt }}"
              class="hasil-photo-box__img"
              onerror="this.style.display='none'; this.nextElementSibling.removeAttribute('hidden');">
         <div class="bean-box bean-box--80" hidden>
@@ -43,6 +45,27 @@
       {% endif %}
     </div>
   </div>
+
+  {% if has_cam %}
+    <div class="hasil-toggle-wrap" data-name="Toggle tampilan foto">
+      {{ render_view_toggle(view_toggle_options, aria_label="Tampilan foto hasil", id="hasil-view-toggle") }}
+    </div>
+
+    <div id="hasil-heat-wrap" class="hasil-heat-wrap"{% if active_tampilan != 'fokus' %} hidden{% endif %} data-name="Keterangan area fokus">
+      <div class="heat-legend" aria-label="Skala intensitas fokus model">
+        <span class="text-caption">Rendah</span>
+        <div class="heat-legend__bar"></div>
+        <span class="text-caption">Tinggi</span>
+      </div>
+      {% if cam_is_zero %}
+        <p class="text-caption">Model tidak menyoroti area tertentu pada foto ini.</p>
+      {% else %}
+        <p class="text-caption">
+          Warna merah menunjukkan bagian foto yang paling memengaruhi keputusan model untuk kelas <strong>{{ label_name }}</strong>. Resolusi peta 8×8, jadi area bersifat perkiraan.
+        </p>
+      {% endif %}
+    </div>
+  {% endif %}
 
   {% if pred.low_confidence %}
     <div class="hasil-banner-wrap">

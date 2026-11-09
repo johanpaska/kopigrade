@@ -1,0 +1,15 @@
+{# Komponen view-toggle untuk beralih antara dua tampilan (PRD v1.1 §3.2) #}
+{% macro render_view_toggle(options, aria_label="Pilihan tampilan", id="") %}
+<nav class="view-toggle"{% if id %} id="{{ id }}"{% endif %} aria-label="{{ aria_label }}">
+  {% for opt in options %}
+    <a href="{{ opt.href }}"
+       class="chip-filter{% if opt.active %} chip-filter--active{% endif %}"
+       {% if opt.active %}aria-current="true"{% endif %}
+       {% if opt.data_view %}data-view="{{ opt.data_view }}"{% endif %}
+       {% if opt.data_src %}data-src="{{ opt.data_src }}"{% endif %}
+       {% if opt.data_alt %}data-alt="{{ opt.data_alt }}"{% endif %}>
+      {{ opt.label }}
+    </a>
+  {% endfor %}
+</nav>
+{% endmacro %}

@@ -22,6 +22,19 @@
   --chip-defect-bg: #f4dad3;
   --chip-defect-fg: #8a2c16;
 
+  /* Heatmap & Status Tokens (PRD v1.1 §3.1) */
+  --heat-0: rgba(31, 77, 58, 0);
+  --heat-1: rgba(31, 77, 58, 0.35);
+  --heat-2: #d9a441;
+  --heat-3: #c2571f;
+  --heat-4: #8a2c16;
+  --status-good-bg: #ddebe3;
+  --status-good-fg: #1f4d3a;
+  --status-warn-bg: #f6e8cf;
+  --status-warn-fg: #7a4b0b;
+  --status-bad-bg: #f4dad3;
+  --status-bad-fg: #8a2c16;
+
   /* Border Radii */
   --radius-xl: 24px;
   --radius-lg: 20px;

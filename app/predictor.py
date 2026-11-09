@@ -1,4 +1,4 @@
-"""Predictor singleton untuk inferensi model CNN KopiGrade (T3.2)."""
+"""Predictor singleton untuk inferensi model CNN KopiGrade (T3.2 + T8.3 Grad-CAM XAI)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from app.utils import format_percent
+from app.xai import cam_to_nested_list, compute_gradcam, load_head_weights
 from src.config import IMG_SIZE
 from src.preprocess import preprocess
 
@@ -28,7 +29,7 @@ def _create_tflite_interpreter(model_path: Path):
 
 
 class Predictor:
-    """ Pembungkus model CNN kustom (TFLite / Keras) dengan preprocessing identik training."""
+    """Pembungkus model CNN kustom (TFLite / Keras) dengan preprocessing identik training & Grad-CAM."""
 
     def __init__(
         self,
@@ -38,6 +39,9 @@ class Predictor:
         labels_path: Path,
         model_card_path: Path,
         low_confidence_threshold: float = 0.60,
+        xai_enabled: bool = True,
+        xai_tflite_path: Path | None = None,
+        head_weights_path: Path | None = None,
     ) -> None:
         self.backend_requested = backend.lower()
         self.tflite_path = Path(tflite_path)
@@ -45,6 +49,9 @@ class Predictor:
         self.labels_path = Path(labels_path)
         self.model_card_path = Path(model_card_path)
         self.low_confidence_threshold = float(low_confidence_threshold)
+        self.xai_enabled = bool(xai_enabled)
+        self.xai_tflite_path = Path(xai_tflite_path) if xai_tflite_path else None
+        self.head_weights_path = Path(head_weights_path) if head_weights_path else None
         self._infer_lock = threading.Lock()
 
         if not self.labels_path.exists():
@@ -62,13 +69,45 @@ class Predictor:
         self._interpreter = None
         self._input_index: int = 0
         self._output_index: int = 0
+        self._fmap_output_index: int | None = None
+        self._head_weights: dict[str, np.ndarray] | None = None
         self._keras_model = None
         self.active_backend: str = ""
 
         self._load_and_warmup()
 
     def _load_and_warmup(self) -> None:
-        if self.backend_requested == "tflite" and self.tflite_path.exists():
+        use_xai_tflite = (
+            self.backend_requested == "tflite"
+            and self.xai_enabled
+            and self.xai_tflite_path is not None
+            and self.xai_tflite_path.exists()
+            and self.head_weights_path is not None
+            and self.head_weights_path.exists()
+        )
+        if use_xai_tflite:
+            interp, provider = _create_tflite_interpreter(self.xai_tflite_path)
+            interp.allocate_tensors()
+            in_det = interp.get_input_details()[0]
+            probs_idx = None
+            fmap_idx = None
+            for det in interp.get_output_details():
+                shape = tuple(int(s) for s in det["shape"])
+                if len(shape) == 4 and shape[1:] == (8, 8, 256):
+                    fmap_idx = int(det["index"])
+                elif len(shape) == 2 and shape[-1] == len(self.labels):
+                    probs_idx = int(det["index"])
+            if probs_idx is None or fmap_idx is None:
+                raise ValueError(
+                    f"Output tensor XAI TFLite tidak sesuai shape (1,8,8,256)/(1,{len(self.labels)})"
+                )
+            self._interpreter = interp
+            self._input_index = int(in_det["index"])
+            self._output_index = probs_idx
+            self._fmap_output_index = fmap_idx
+            self._head_weights = load_head_weights(self.head_weights_path)
+            self.active_backend = f"tflite-xai ({provider})"
+        elif self.backend_requested == "tflite" and self.tflite_path.exists():
             interp, provider = _create_tflite_interpreter(self.tflite_path)
             interp.allocate_tensors()
             in_det = interp.get_input_details()[0]
@@ -79,6 +118,8 @@ class Predictor:
             self._interpreter = interp
             self._input_index = int(in_det["index"])
             self._output_index = int(out_det["index"])
+            self._fmap_output_index = None
+            self._head_weights = None
             self.active_backend = f"tflite ({provider})"
         elif self.keras_path.exists():
             import keras
@@ -97,21 +138,24 @@ class Predictor:
         dummy = np.zeros((1, IMG_SIZE, IMG_SIZE, 3), dtype=np.float32)
         _ = self._raw_predict(dummy)
 
-    def _raw_predict(self, batch: np.ndarray) -> np.ndarray:
+    def _raw_predict(self, batch: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
         with self._infer_lock:
             if self._interpreter is not None:
                 self._interpreter.set_tensor(self._input_index, batch)
                 self._interpreter.invoke()
                 probs = self._interpreter.get_tensor(self._output_index)[0].copy()
-                return probs
+                fmap = None
+                if self._fmap_output_index is not None:
+                    fmap = self._interpreter.get_tensor(self._fmap_output_index)[0].copy()
+                return probs, fmap
             probs = self._keras_model.predict(batch, verbose=0)[0]
-            return np.asarray(probs, dtype=np.float32)
+            return np.asarray(probs, dtype=np.float32), None
 
     def predict(self, image_source: Any) -> dict[str, Any]:
         """Melakukan preprocessing identik training dan mengembalikan hasil prediksi terstruktur."""
         t0 = time.perf_counter()
         batch = preprocess(image_source)
-        probs = self._raw_predict(batch)
+        probs, fmap = self._raw_predict(batch)
         elapsed_ms = max(1, int(round((time.perf_counter() - t0) * 1000.0)))
 
         # Normalisasi numerik ringan agar jumlah probabilitas tepat 1.0
@@ -140,6 +184,11 @@ class Predictor:
         top_meta = next(m for m in self.labels if m["key"] == top["key"])
         conf = float(top["prob"])
 
+        cam_nested: list[list[float]] | None = None
+        if fmap is not None and self._head_weights is not None:
+            cam_arr = compute_gradcam(fmap, self._head_weights, int(top["index"]))
+            cam_nested = cam_to_nested_list(cam_arr)
+
         return {
             "label_key": top["key"],
             "label_name": top["name"],
@@ -153,6 +202,7 @@ class Predictor:
             "inference_ms": elapsed_ms,
             "model_version": self.model_version,
             "backend": self.active_backend,
+            "cam": cam_nested,
         }
 
 
@@ -178,6 +228,9 @@ def get_predictor(app=None) -> Predictor:
                     labels_path=Path(cfg["LABELS_PATH"]),
                     model_card_path=Path(cfg["MODEL_CARD_PATH"]),
                     low_confidence_threshold=float(cfg["LOW_CONFIDENCE"]),
+                    xai_enabled=bool(cfg.get("XAI_ENABLED", True)),
+                    xai_tflite_path=Path(cfg["MODEL_XAI_TFLITE_PATH"]) if cfg.get("MODEL_XAI_TFLITE_PATH") else None,
+                    head_weights_path=Path(cfg["HEAD_WEIGHTS_PATH"]) if cfg.get("HEAD_WEIGHTS_PATH") else None,
                 )
     return _PREDICTOR_INSTANCE
 

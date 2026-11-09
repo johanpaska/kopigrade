@@ -115,3 +115,82 @@ def test_render_overlay_preserves_dimensions():
     assert overlay.getpixel((635, 475)) != display_img.getpixel((635, 475))
     # Zero activation corner should match original pixel color
     assert overlay.getpixel((0, 0)) == display_img.getpixel((0, 0))
+
+
+def test_hasil_view_toggle_and_fokus_route(tmp_path):
+    """Verify TC-21..TC-23: /hasil/<id>/fokus.jpg 200/404, view-toggle, ?tampilan=fokus, and legacy NULL cam."""
+    import io
+    import re
+    from app import create_app
+    from app.database import insert_prediction
+    from app.predictor import reset_predictor
+    from src.config import ROOT_DIR
+
+    reset_predictor()
+    app = create_app(
+        "testing",
+        {
+            "DATABASE": tmp_path / "test.sqlite",
+            "UPLOAD_DIR": tmp_path / "uploads",
+        },
+    )
+    client = app.test_client()
+
+    scan_html = client.get("/").get_data(as_text=True)
+    csrf = re.search(r'name="csrf-token"\s+content="([^"]+)"', scan_html).group(1)
+
+    sample_bytes = (ROOT_DIR / "tests" / "fixtures" / "premium_1.png").read_bytes()
+    res = client.post(
+        "/api/predict",
+        data={"image": (io.BytesIO(sample_bytes), "premium_1.png")},
+        headers={"X-CSRF-Token": csrf},
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 200
+    pred_id = res.get_json()["id"]
+
+    # TC-21: Default view is foto, view-toggle is rendered
+    page_foto = client.get(f"/hasil/{pred_id}").get_data(as_text=True)
+    assert "Area fokus AI" in page_foto
+    assert f"/hasil/{pred_id}/fokus.jpg" in page_foto
+
+    # TC-22: ?tampilan=fokus renders active focus view and legend visible
+    page_fokus = client.get(f"/hasil/{pred_id}?tampilan=fokus").get_data(as_text=True)
+    assert f'src="/hasil/{pred_id}/fokus.jpg"' in page_fokus
+    assert "Warna merah menunjukkan bagian foto yang paling memengaruhi keputusan model" in page_fokus
+
+    # GET /hasil/<id>/fokus.jpg returns valid JPEG with identical dimensions
+    fokus_res = client.get(f"/hasil/{pred_id}/fokus.jpg")
+    assert fokus_res.status_code == 200
+    assert fokus_res.mimetype == "image/jpeg"
+    with Image.open(io.BytesIO(fokus_res.data)) as ov_img:
+        assert ov_img.size == (128, 128)
+
+    # TC-23: Legacy record without CAM hides view-toggle and returns 404 on fokus.jpg
+    legacy_id = "a" * 32
+    with app.app_context():
+        insert_prediction(
+            {
+                "id": legacy_id,
+                "image_file": "0" * 32 + ".jpg",
+                "thumb_file": "1" * 32 + ".jpg",
+                "label_key": "premium",
+                "confidence": 0.91,
+                "probabilities": [
+                    {"index": 0, "key": "premium", "name": "Premium", "mutu": 1, "prob": 0.91},
+                    {"index": 1, "key": "longberry", "name": "Longberry", "mutu": 2, "prob": 0.03},
+                    {"index": 2, "key": "peaberry", "name": "Peaberry", "mutu": 3, "prob": 0.03},
+                    {"index": 3, "key": "defect", "name": "Defect", "mutu": 4, "prob": 0.03},
+                ],
+                "low_confidence": False,
+                "inference_ms": 10,
+                "model_version": "1.0.0-s2",
+                "saved": False,
+                "cam": None,
+            }
+        )
+    legacy_html = client.get(f"/hasil/{legacy_id}").get_data(as_text=True)
+    assert "Area fokus AI" not in legacy_html
+    assert client.get(f"/hasil/{legacy_id}/fokus.jpg").status_code == 404
+    assert client.get("/hasil/b" * 32 + "/fokus.jpg").status_code == 404
+    assert client.get("/hasil/invalid/fokus.jpg").status_code == 404

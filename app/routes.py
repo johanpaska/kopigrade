@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -15,9 +16,11 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_file,
     send_from_directory,
     url_for,
 )
+from PIL import Image
 
 from app.database import (
     count_saved,
@@ -30,6 +33,7 @@ from app.database import (
 from app.predictor import get_predictor
 from app.storage import UploadError, save_upload, validate_upload
 from app.utils import format_datetime_wib, format_number_id, format_percent, verify_csrf
+from app.xai import nested_list_to_cam, render_overlay
 from src.config import CLASSES, CLASS_DISPLAY, CLASS_METADATA
 
 main_bp = Blueprint("main", __name__)
@@ -95,6 +99,8 @@ def predict_form():
                 "inference_ms": result["inference_ms"],
                 "model_version": result["model_version"],
                 "saved": False,
+                "cam": result.get("cam"),
+                "morph": result.get("morph"),
             }
         )
         current_app.logger.info(
@@ -136,8 +142,61 @@ def hasil_page(pred_id: str):
             item["bar_width_pct"] = round(max(1.2, p_val * 100.0), 1) if p_val > 0 else 0.0
 
     input_sz = card.get("input_size", [128, 128, 3])
-    from_riwayat = request.args.get("from") == "riwayat"
-    back_url = url_for("main.riwayat_page") if from_riwayat else url_for("main.scan_page")
+    from_param = request.args.get("from", "")
+    lot_param = request.args.get("lot", "")
+    if from_param == "riwayat":
+        back_url = url_for("main.riwayat_page")
+    elif from_param == "lot" and HEX32_RE.match(lot_param):
+        back_url = f"/lot/{lot_param}"
+    elif record.get("batch_id") and HEX32_RE.match(str(record["batch_id"])):
+        back_url = f"/lot/{record['batch_id']}"
+    else:
+        back_url = url_for("main.scan_page")
+
+    label_name = cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"]))
+
+    # XAI / Grad-CAM view state (FR-12.7 - FR-12.9)
+    cam_arr = nested_list_to_cam(record.get("cam"))
+    has_cam = bool(cam_arr is not None and record.get("image_file"))
+    cam_is_zero = bool(cam_arr is not None and float(cam_arr.max()) <= 1e-8)
+    raw_tampilan = (request.args.get("tampilan") or "foto").strip().lower()
+    active_tampilan = "fokus" if (raw_tampilan == "fokus" and has_cam) else "foto"
+
+    photo_url = (
+        url_for("main.media_file", kind="image", filename=record["image_file"])
+        if record.get("image_file")
+        else ""
+    )
+    fokus_url = url_for("main.hasil_fokus_jpg", pred_id=record["id"]) if has_cam else ""
+    photo_alt = "Foto biji kopi yang dianalisis"
+    fokus_alt = f"Peta area fokus model CNN untuk kelas {label_name}"
+
+    query_extra: dict[str, str] = {}
+    if from_param in ("riwayat", "lot"):
+        query_extra["from"] = from_param
+    if lot_param and HEX32_RE.match(lot_param):
+        query_extra["lot"] = lot_param
+
+    view_toggle_options = []
+    if has_cam:
+        view_toggle_options = [
+            {
+                "label": "Foto",
+                "href": url_for("main.hasil_page", pred_id=record["id"], tampilan="foto", **query_extra),
+                "active": active_tampilan == "foto",
+                "data_view": "foto",
+                "data_src": photo_url,
+                "data_alt": photo_alt,
+            },
+            {
+                "label": "Area fokus AI",
+                "href": url_for("main.hasil_page", pred_id=record["id"], tampilan="fokus", **query_extra),
+                "active": active_tampilan == "fokus",
+                "data_view": "fokus",
+                "data_src": fokus_url,
+                "data_alt": fokus_alt,
+            },
+        ]
 
     return render_template(
         "hasil.html",
@@ -145,7 +204,7 @@ def hasil_page(pred_id: str):
         show_tab_bar=False,
         active_tab="scan",
         pred=record,
-        label_name=cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"])),
+        label_name=label_name,
         mutu=cls_meta.get("mutu", 1),
         description=cls_meta.get("description", ""),
         recommendation=cls_meta.get("recommendation", ""),
@@ -154,7 +213,45 @@ def hasil_page(pred_id: str):
         probabilities=probs,
         input_size_str=f"{input_sz[0]}×{input_sz[1]}",
         back_url=back_url,
+        has_cam=has_cam,
+        cam_is_zero=cam_is_zero,
+        active_tampilan=active_tampilan,
+        active_img_src=fokus_url if active_tampilan == "fokus" else photo_url,
+        active_img_alt=fokus_alt if active_tampilan == "fokus" else photo_alt,
+        view_toggle_options=view_toggle_options,
     )
+
+
+@main_bp.get("/hasil/<pred_id>/fokus.jpg")
+def hasil_fokus_jpg(pred_id: str):
+    """Me-render overlay Grad-CAM on-demand di atas foto display (FR-12.7)."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    record = get_prediction(pred_id)
+    if record is None or not record.get("image_file") or not record.get("cam"):
+        abort(404)
+
+    cam_arr = nested_list_to_cam(record["cam"])
+    if cam_arr is None:
+        abort(404)
+
+    filename = str(record["image_file"])
+    if not MEDIA_FILENAME_RE.match(filename):
+        abort(404)
+    upload_dir = Path(current_app.config["UPLOAD_DIR"]).resolve()
+    img_path = (upload_dir / filename).resolve()
+    if img_path.parent != upload_dir or not img_path.is_file():
+        abort(404)
+
+    with Image.open(img_path) as disp_img:
+        overlay_img = render_overlay(disp_img.convert("RGB"), cam_arr)
+
+    buf = BytesIO()
+    overlay_img.save(buf, format="JPEG", quality=85, optimize=True)
+    buf.seek(0)
+    resp = send_file(buf, mimetype="image/jpeg", max_age=86400)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 @main_bp.post("/hasil/<pred_id>/simpan")

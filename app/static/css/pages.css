@@ -171,6 +171,23 @@
   opacity: 0.85;
 }
 
+.hasil-toggle-wrap {
+  padding: 12px var(--space-page) 0 var(--space-page);
+  width: 100%;
+}
+
+.hasil-heat-wrap {
+  padding: 8px var(--space-page) 0 var(--space-page);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hasil-heat-wrap[hidden] {
+  display: none !important;
+}
+
 .hasil-banner-wrap {
   padding: 12px var(--space-page) 0 var(--space-page);
   width: 100%;

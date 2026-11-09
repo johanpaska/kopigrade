@@ -79,6 +79,8 @@ def api_predict():
                 "inference_ms": result["inference_ms"],
                 "model_version": result["model_version"],
                 "saved": False,
+                "cam": result.get("cam"),
+                "morph": result.get("morph"),
             }
         )
         current_app.logger.info(
