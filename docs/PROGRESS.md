@@ -53,3 +53,4 @@
 | T8.1 | DONE | 2026-11-09 | A1 | `python -m src.export_xai --verify` PASS: `coffee_cnn_xai.tflite` (2,36 MB), `head_weights.npz` (134 KB), argmax agreement 100%, max diff probs `0.0`, max diff NumPy head `3.58e-7`, max diff CAM vs GradientTape `2.12e-6` |
 | T8.2 | DONE | 2026-11-09 | A1 | `pytest tests/test_xai.py` 4 passed; modul `app/xai.py` menghitung Grad-CAM analitik & overlay bicubic sesuai colormap token §3.1 |
 | T8.3 | DONE | 2026-11-09 | A2/A3 | `pytest tests/test_xai.py` 5 passed; integrasi Predictor satu interpreter XAI, route `GET /hasil/<id>/fokus.jpg`, serta `view-toggle` & `heat-legend` di Hasil |
+| T8.4 | DONE | 2026-11-09 | A1 | `pytest tests/test_morphology.py` 5 passed; `morph_reference.json` & `morph_audit.png` terbentuk dari split train (5.599 citra, `reliable_rate` 100% semua kelas, gerbang kualitas FR-16.5 PASS) |

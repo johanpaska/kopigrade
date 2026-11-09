@@ -1,0 +1,178 @@
+{
+  "split_used": "train",
+  "n_train_total": 5599,
+  "min_reliable_rate": 1.0,
+  "quality_gate_threshold": 0.9,
+  "quality_gate_pass": true,
+  "generated_at_utc": "2026-11-09T03:25:57.147803+00:00",
+  "classes": {
+    "premium": {
+      "name": "Premium",
+      "n_train": 1400,
+      "n_reliable": 1400,
+      "reliable_rate": 1.0,
+      "aspect_ratio": {
+        "median": 1.391,
+        "q25": 1.292,
+        "q75": 1.503,
+        "iqr": 0.212
+      },
+      "roundness": {
+        "median": 1.0,
+        "q25": 1.0,
+        "q75": 1.0,
+        "iqr": 0.0
+      },
+      "brightness": {
+        "median": 47.58,
+        "q25": 43.84,
+        "q75": 52.392,
+        "iqr": 8.552
+      },
+      "dark_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.833,
+        "iqr": 0.833
+      },
+      "area_pct": {
+        "median": 19.7,
+        "q25": 17.678,
+        "q75": 22.223,
+        "iqr": 4.545
+      },
+      "uniformity": {
+        "median": 66.145,
+        "q25": 61.608,
+        "q75": 70.075,
+        "iqr": 8.467
+      }
+    },
+    "longberry": {
+      "name": "Longberry",
+      "n_train": 1400,
+      "n_reliable": 1400,
+      "reliable_rate": 1.0,
+      "aspect_ratio": {
+        "median": 1.759,
+        "q25": 1.642,
+        "q75": 1.891,
+        "iqr": 0.249
+      },
+      "roundness": {
+        "median": 0.953,
+        "q25": 0.878,
+        "q75": 1.0,
+        "iqr": 0.122
+      },
+      "brightness": {
+        "median": 53.98,
+        "q25": 50.26,
+        "q75": 57.708,
+        "iqr": 7.448
+      },
+      "dark_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.31,
+        "iqr": 0.31
+      },
+      "area_pct": {
+        "median": 21.15,
+        "q25": 19.38,
+        "q75": 23.395,
+        "iqr": 4.015
+      },
+      "uniformity": {
+        "median": 63.985,
+        "q25": 58.62,
+        "q75": 68.62,
+        "iqr": 10.0
+      }
+    },
+    "peaberry": {
+      "name": "Peaberry",
+      "n_train": 1399,
+      "n_reliable": 1399,
+      "reliable_rate": 1.0,
+      "aspect_ratio": {
+        "median": 1.484,
+        "q25": 1.368,
+        "q75": 1.615,
+        "iqr": 0.247
+      },
+      "roundness": {
+        "median": 1.0,
+        "q25": 0.932,
+        "q75": 1.0,
+        "iqr": 0.068
+      },
+      "brightness": {
+        "median": 45.54,
+        "q25": 42.395,
+        "q75": 48.765,
+        "iqr": 6.37
+      },
+      "dark_pct": {
+        "median": 1.95,
+        "q25": 0.16,
+        "q75": 3.795,
+        "iqr": 3.635
+      },
+      "area_pct": {
+        "median": 15.66,
+        "q25": 13.76,
+        "q75": 17.845,
+        "iqr": 4.085
+      },
+      "uniformity": {
+        "median": 59.38,
+        "q25": 55.375,
+        "q75": 63.72,
+        "iqr": 8.345
+      }
+    },
+    "defect": {
+      "name": "Defect",
+      "n_train": 1400,
+      "n_reliable": 1400,
+      "reliable_rate": 1.0,
+      "aspect_ratio": {
+        "median": 1.416,
+        "q25": 1.248,
+        "q75": 1.602,
+        "iqr": 0.354
+      },
+      "roundness": {
+        "median": 1.0,
+        "q25": 0.917,
+        "q75": 1.0,
+        "iqr": 0.083
+      },
+      "brightness": {
+        "median": 48.575,
+        "q25": 42.938,
+        "q75": 54.233,
+        "iqr": 11.295
+      },
+      "dark_pct": {
+        "median": 0.365,
+        "q25": 0.0,
+        "q75": 2.842,
+        "iqr": 2.842
+      },
+      "area_pct": {
+        "median": 17.415,
+        "q25": 14.308,
+        "q75": 20.895,
+        "iqr": 6.587
+      },
+      "uniformity": {
+        "median": 61.245,
+        "q25": 55.362,
+        "q75": 66.678,
+        "iqr": 11.315
+      }
+    }
+  }
+}

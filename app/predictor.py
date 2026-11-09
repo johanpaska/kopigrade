@@ -10,10 +10,11 @@ from typing import Any
 
 import numpy as np
 
+from app.morphology import analyze as analyze_morphology
 from app.utils import format_percent
 from app.xai import cam_to_nested_list, compute_gradcam, load_head_weights
 from src.config import IMG_SIZE
-from src.preprocess import preprocess
+from src.preprocess import load_image, to_array, to_model_image
 
 
 def _create_tflite_interpreter(model_path: Path):
@@ -42,6 +43,7 @@ class Predictor:
         xai_enabled: bool = True,
         xai_tflite_path: Path | None = None,
         head_weights_path: Path | None = None,
+        morph_enabled: bool = True,
     ) -> None:
         self.backend_requested = backend.lower()
         self.tflite_path = Path(tflite_path)
@@ -52,6 +54,7 @@ class Predictor:
         self.xai_enabled = bool(xai_enabled)
         self.xai_tflite_path = Path(xai_tflite_path) if xai_tflite_path else None
         self.head_weights_path = Path(head_weights_path) if head_weights_path else None
+        self.morph_enabled = bool(morph_enabled)
         self._infer_lock = threading.Lock()
 
         if not self.labels_path.exists():
@@ -154,7 +157,9 @@ class Predictor:
     def predict(self, image_source: Any) -> dict[str, Any]:
         """Melakukan preprocessing identik training dan mengembalikan hasil prediksi terstruktur."""
         t0 = time.perf_counter()
-        batch = preprocess(image_source)
+        loaded = load_image(image_source)
+        model_img = to_model_image(loaded, size=IMG_SIZE)
+        batch = np.expand_dims(to_array(model_img), axis=0)
         probs, fmap = self._raw_predict(batch)
         elapsed_ms = max(1, int(round((time.perf_counter() - t0) * 1000.0)))
 
@@ -189,6 +194,10 @@ class Predictor:
             cam_arr = compute_gradcam(fmap, self._head_weights, int(top["index"]))
             cam_nested = cam_to_nested_list(cam_arr)
 
+        morph_data: dict[str, Any] | None = None
+        if self.morph_enabled:
+            morph_data = analyze_morphology(model_img)
+
         return {
             "label_key": top["key"],
             "label_name": top["name"],
@@ -203,6 +212,7 @@ class Predictor:
             "model_version": self.model_version,
             "backend": self.active_backend,
             "cam": cam_nested,
+            "morph": morph_data,
         }
 
 
@@ -231,6 +241,7 @@ def get_predictor(app=None) -> Predictor:
                     xai_enabled=bool(cfg.get("XAI_ENABLED", True)),
                     xai_tflite_path=Path(cfg["MODEL_XAI_TFLITE_PATH"]) if cfg.get("MODEL_XAI_TFLITE_PATH") else None,
                     head_weights_path=Path(cfg["HEAD_WEIGHTS_PATH"]) if cfg.get("HEAD_WEIGHTS_PATH") else None,
+                    morph_enabled=bool(cfg.get("MORPH_ENABLED", True)),
                 )
     return _PREDICTOR_INSTANCE
 
