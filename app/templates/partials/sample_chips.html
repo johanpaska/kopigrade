@@ -1,0 +1,40 @@
+{# Komponen chip sampel cepat untuk Sheet Tips & grid sampel untuk Panduan (T8.7 / F-15) #}
+{% from 'partials/chip.html' import chip_class %}
+
+{% macro render_tips_samples() %}
+<div class="tips-samples">
+  <hr class="tips-samples__divider">
+  <h3 class="history-item__title">Belum punya biji kopi?</h3>
+  <p class="empty-state__desc">Coba prediksi dengan foto sampel dari data uji.</p>
+  <div class="tips-samples__row">
+    {% for key, label in [('premium', 'Premium'), ('longberry', 'Longberry'), ('peaberry', 'Peaberry'), ('defect', 'Defect')] %}
+      <form method="post" action="{{ url_for('main.sample_predict_form', sample_id=key ~ '-1') }}" class="sample-chip-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="chip-sample chip-class--{{ key }}" aria-label="Coba sampel {{ label }}">
+          {{ label }}
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro render_panduan_samples_grid(samples) %}
+<div class="samples-grid">
+  {% for item in samples %}
+    <form method="post" action="{{ url_for('main.sample_predict_form', sample_id=item.id) }}" class="samples-grid__form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="samples-grid__btn" aria-label="Coba sampel {{ item.name }} {{ item.index }}">
+        <img src="{{ url_for('static', filename='samples/' ~ item.file) }}"
+             alt="Sampel {{ item.name }} {{ item.index }}"
+             class="samples-grid__img"
+             loading="lazy">
+        {{ chip_class(item.key, item.name) }}
+      </button>
+    </form>
+  {% endfor %}
+</div>
+<p class="text-caption">
+  Sampel dari USK-Coffee Dataset (Febriana dkk., 2022), split uji, tidak dipakai saat pelatihan.
+</p>
+{% endmacro %}

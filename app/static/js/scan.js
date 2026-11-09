@@ -247,6 +247,16 @@
       tipsDialog.addEventListener("close", function () {
         tipsBtn.focus();
       });
+
+      var sampleForms = tipsDialog.querySelectorAll(".sample-chip-form");
+      sampleForms.forEach(function (form) {
+        form.addEventListener("submit", function () {
+          try {
+            tipsDialog.close();
+          } catch (_) {}
+          setLoading(true);
+        });
+      });
     }
 
     // Lifecycle cleanup stream kamera

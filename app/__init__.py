@@ -57,6 +57,9 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
             "CLASS_DISPLAY": CLASS_DISPLAY,
         }
 
+    app.jinja_env.globals["csrf_token"] = get_csrf_token
+    app.jinja_env.globals["CLASSES"] = CLASSES
+    app.jinja_env.globals["CLASS_DISPLAY"] = CLASS_DISPLAY
     app.jinja_env.filters["format_percent"] = format_percent
     app.jinja_env.filters["format_number_id"] = format_number_id
     app.jinja_env.filters["format_datetime_wib"] = format_datetime_wib

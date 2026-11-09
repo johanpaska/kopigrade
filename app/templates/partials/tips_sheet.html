@@ -1,4 +1,5 @@
-{# Bottom Sheet Tips Foto (T4.5 - §2.5) #}
+{# Bottom Sheet Tips Foto (T4.5 - §2.5 + T8.7 D16) #}
+{% from 'partials/sample_chips.html' import render_tips_samples %}
 <dialog id="tips-dialog" class="sheet-dialog" aria-labelledby="tips-dialog-title">
   <div class="sheet-dialog__panel">
     <h2 id="tips-dialog-title" class="sheet-dialog__title">Tips foto</h2>
@@ -20,6 +21,7 @@
         <span>Ambil dari jarak dekat (±10–15 cm) dengan <strong>fokus tajam</strong> hingga biji memenuhi sekitar 50% area foto.</span>
       </li>
     </ul>
+    {{ render_tips_samples() }}
     <button type="button" id="btn-tips-close" class="btn btn--primary">Mengerti</button>
   </div>
 </dialog>

@@ -502,6 +502,7 @@ def panduan_page():
         macro_f1_str=macro_f1_str,
         trained_wib=format_datetime_wib(trained_iso) if trained_iso else "-",
         team=current_app.config.get("TEAM", []),
+        samples=load_samples_manifest(),
     )
 
 

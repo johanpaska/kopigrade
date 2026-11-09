@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from 'partials/chip.html' import chip_class %}
+{% from 'partials/sample_chips.html' import render_panduan_samples_grid %}
 
 {% block content %}
 <div class="page-panduan" data-name="4. Panduan">
@@ -60,8 +61,16 @@
       </button>
     </section>
 
+    <section class="card" aria-labelledby="sec-sampel">
+      <h2 id="sec-sampel" class="section-title">5. Coba dengan sampel</h2>
+      <p class="hasil-info-desc">
+        Klik salah satu citra sampel dari <em>test set</em> di bawah ini untuk langsung menguji prediksi model:
+      </p>
+      {{ render_panduan_samples_grid(samples) }}
+    </section>
+
     <section class="card" aria-labelledby="sec-tim">
-      <h2 id="sec-tim" class="section-title">4. Tim pengembang</h2>
+      <h2 id="sec-tim" class="section-title">6. Tim pengembang</h2>
       <div class="team-list">
         {% for member in team %}
           <div class="team-member">

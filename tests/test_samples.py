@@ -112,3 +112,16 @@ def test_sample_routes_and_ground_truth_banners(tmp_path):
     mismatch_html = client.get(f"/hasil/{mismatch_id}").get_data(as_text=True)
     assert "Sampel test set · kelas asli <strong>Peaberry</strong> · prediksi tidak sesuai ✗" in mismatch_html
     assert "info-banner--bad" in mismatch_html
+
+    # 6. Verify TC-36 & TC-37: Tips sheet has 4 sample chips and Panduan has 8 sample buttons + credit
+    scan_html = client.get("/").get_data(as_text=True)
+    assert "Belum punya biji kopi?" in scan_html
+    assert "/sampel/premium-1" in scan_html
+    assert "/sampel/defect-1" in scan_html
+
+    panduan_html = client.get("/panduan").get_data(as_text=True)
+    assert "5. Coba dengan sampel" in panduan_html
+    assert "Sampel dari USK-Coffee Dataset (Febriana dkk., 2022), split uji, tidak dipakai saat pelatihan." in panduan_html
+    for cls_key in CLASSES:
+        assert f"/sampel/{cls_key}-1" in panduan_html
+        assert f"/sampel/{cls_key}-2" in panduan_html
