@@ -42,8 +42,10 @@ def test_invalid_variant_raises() -> None:
 
 def test_no_pretrained_or_applications_imports_in_codebase() -> None:
     forbidden = re.compile(
-        r"(keras\.applications|tensorflow\.keras\.applications|keras_cv|torchvision\.models|"
-        r"timm|transformers|ultralytics|weights\s*=\s*['\"]imagenet['\"])",
+        r"\b(keras\.applications|tensorflow\.keras\.applications|keras_cv|torchvision\.models|"
+        r"timm|transformers|ultralytics|tf_keras_vis|pytorch_grad_cam|captum|shap|lime|"
+        r"rembg|segment_anything|mediapipe)\b|"
+        r"(tf-keras-vis|pytorch-grad-cam|opencv-contrib|segment-anything|weights\s*=\s*['\"]imagenet['\"])",
         re.IGNORECASE,
     )
     for folder in ("src", "app"):
