@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-lot" data-name="Lot Unggah">
+  <header class="header-bar">
+    <a href="{{ url_for('main.scan_page') }}" class="back-btn" aria-label="Kembali">
+      <span class="icon-22">
+        <img src="{{ url_for('static', filename='img/icon-back.svg') }}" alt="" width="22" height="22">
+      </span>
+    </a>
+    <h1 class="header-title">Periksa lot</h1>
+  </header>
+
+  <p class="page-subtitle lot-subtitle">
+    Unggah {{ lot_min }}–{{ lot_max }} foto, masing-masing berisi 1 biji kopi. Aplikasi menghitung komposisi mutu lot.
+  </p>
+
+  <form id="lot-form" action="{{ url_for('lot.lot_upload_fallback') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input id="lot-file-input"
+           type="file"
+           name="images"
+           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+           multiple
+           class="sr-only"
+           data-min="{{ lot_min }}"
+           data-max="{{ lot_max }}">
+
+    <div class="lot-section">
+      <div id="lot-dropzone" class="card dropzone" data-name="Dropzone lot">
+        <div class="empty-state__circle">
+          <div class="bean-rotate">
+            <img src="{{ url_for('static', filename='img/bean-hasil.svg') }}" alt="" width="41.6" height="60.8008">
+          </div>
+        </div>
+        <p class="empty-state__title">Pilih foto biji kopi</p>
+        <p class="text-caption">JPG, PNG, WEBP · maks. 5 MB per foto</p>
+        <label for="lot-file-input" id="btn-lot-pick" class="btn btn--secondary" role="button" tabindex="0">
+          Pilih foto
+        </label>
+      </div>
+    </div>
+
+    <div id="lot-selected-wrap" class="lot-section" hidden>
+      <p id="lot-selected-caption" class="text-label-sm">0 foto dipilih</p>
+      <div id="lot-thumb-grid" class="thumb-grid"></div>
+    </div>
+
+    <div id="lot-progress-wrap" class="lot-section" aria-live="polite" hidden>
+      <div class="card">
+        <p id="lot-progress-text" class="history-item__title">Menganalisis 1 dari 2…</p>
+        <div id="lot-progress-bar"
+             class="progress"
+             role="progressbar"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="0">
+          <div id="lot-progress-fill" class="progress__fill" style="width: 0%"></div>
+        </div>
+        <div id="lot-failed-live" class="lot-failed-list" hidden></div>
+      </div>
+    </div>
+
+    <p class="text-caption lot-nojs-note">
+      Tanpa JavaScript, total ukuran semua foto maks. 20 MB.
+    </p>
+
+    <div class="flex-spacer"></div>
+
+    <div class="hasil-actions">
+      <button type="submit" id="btn-lot-submit" class="btn btn--primary">
+        Analisis lot
+      </button>
+      <a href="{{ url_for('main.scan_page') }}" id="btn-lot-cancel" class="btn btn--secondary">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lot.js') }}" defer></script>
+{% endblock %}
