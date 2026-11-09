@@ -1,0 +1,14 @@
+{
+  "n_test": 1200,
+  "n_cam_verified": 50,
+  "a_argmax_agreement_vs_base_tflite": 1.0,
+  "a_max_prob_diff_vs_base_tflite": 0.0,
+  "b_max_prob_diff_numpy_head_vs_xai": 3.5762786865234375e-07,
+  "c_max_cam_abs_diff_numpy_vs_gradtape": 2.115964889526367e-06,
+  "c_mean_cam_abs_diff_numpy_vs_gradtape": 7.288064807653427e-07,
+  "xai_tflite_size_bytes": 2470316,
+  "xai_tflite_size_mb": 2.36,
+  "head_weights_size_bytes": 134678,
+  "timestamp_utc": "2026-11-09T03:04:06.452659+00:00",
+  "status": "PASS"
+}
