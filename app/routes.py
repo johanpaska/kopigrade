@@ -484,12 +484,95 @@ def riwayat_page():
 @main_bp.get("/about")
 @main_bp.get("/team")
 def panduan_page():
-    """Layar 4: Panduan Penggunaan, Tentang Model CNN, dan Tim Pengembang."""
+    """Layar 4: Panduan Penggunaan, Tentang Model CNN, Perbandingan Eksperimen, Sampel, dan Tim."""
     labels, card = _load_labels_and_card()
     metrics = card.get("test_metrics", {})
     acc_pct = format_percent(metrics.get("accuracy", 0.9583), decimals=2)
     macro_f1_str = format_number_id(metrics.get("macro_f1", 0.9581), decimals=4)
     trained_iso = card.get("training", {}).get("trained_at_utc", "")
+
+    # Metrik per kelas dari model_card.json (FR-15.9)
+    per_class_raw = metrics.get("per_class", {})
+    per_class_rows = []
+    for cls_key in CLASSES:
+        c_meta = per_class_raw.get(cls_key, {})
+        if c_meta:
+            per_class_rows.append(
+                {
+                    "key": cls_key,
+                    "name": c_meta.get("name", CLASS_DISPLAY[cls_key]),
+                    "precision_str": format_percent(float(c_meta.get("precision", 0.0)), decimals=2),
+                    "recall_str": format_percent(float(c_meta.get("recall", 0.0)), decimals=2),
+                    "f1_str": format_number_id(float(c_meta.get("f1_score", 0.0)), decimals=4),
+                    "support": int(c_meta.get("support", 300)),
+                }
+            )
+
+    # Perbandingan eksperimen dari model/experiments.json (FR-15.7)
+    exp_path = Path(current_app.config.get("EXPERIMENTS_PATH", "model/experiments.json"))
+    exp_raw = json.loads(exp_path.read_text(encoding="utf-8")) if exp_path.exists() else []
+    experiment_rows = []
+    for item in exp_raw:
+        params_fmt = f"{int(item['params']):,}".replace(",", ".")
+        experiment_rows.append(
+            {
+                "variant": item["variant"],
+                "params_str": params_fmt,
+                "augment_str": "Ya" if item.get("augment") else "Tidak",
+                "best_epoch": int(item["best_epoch"]),
+                "val_acc_str": format_percent(float(item["best_val_acc"]), decimals=2),
+                "val_loss_str": format_number_id(float(item["best_val_loss"]), decimals=4),
+                "selected": bool(item.get("selected")),
+            }
+        )
+
+    # Toggle Confusion Matrix (?cm=jumlah|persen) & Kurva (?kurva=banding|s2) (FR-15.6, FR-15.8)
+    raw_cm = (request.args.get("cm") or "jumlah").strip().lower()
+    active_cm = "persen" if raw_cm == "persen" else "jumlah"
+    raw_kurva = (request.args.get("kurva") or "banding").strip().lower()
+    active_kurva = "s2" if raw_kurva == "s2" else "banding"
+
+    cm_jumlah_url = url_for("static", filename="reports/confusion_matrix.png")
+    cm_persen_url = url_for("static", filename="reports/confusion_matrix_normalized.png")
+    cm_toggle_options = [
+        {
+            "label": "Jumlah",
+            "href": url_for("main.panduan_page", cm="jumlah", kurva=active_kurva),
+            "active": active_cm == "jumlah",
+            "data_view": "jumlah",
+            "data_src": cm_jumlah_url,
+            "data_alt": "Confusion Matrix jumlah sampel evaluasi test set KopiGrade",
+        },
+        {
+            "label": "Persentase",
+            "href": url_for("main.panduan_page", cm="persen", kurva=active_kurva),
+            "active": active_cm == "persen",
+            "data_view": "persen",
+            "data_src": cm_persen_url,
+            "data_alt": "Confusion Matrix ternormalisasi persentase evaluasi test set KopiGrade",
+        },
+    ]
+
+    kurva_banding_url = url_for("static", filename="reports/curves_comparison.png")
+    kurva_s2_url = url_for("static", filename="reports/curves_S2.png")
+    kurva_toggle_options = [
+        {
+            "label": "Perbandingan",
+            "href": url_for("main.panduan_page", cm=active_cm, kurva="banding"),
+            "active": active_kurva == "banding",
+            "data_view": "banding",
+            "data_src": kurva_banding_url,
+            "data_alt": "Kurva perbandingan akurasi dan loss validasi skenario S1, S2, dan S3",
+        },
+        {
+            "label": "Kurva S2",
+            "href": url_for("main.panduan_page", cm=active_cm, kurva="s2"),
+            "active": active_kurva == "s2",
+            "data_view": "s2",
+            "data_src": kurva_s2_url,
+            "data_alt": "Kurva training dan validasi model terpilih S2",
+        },
+    ]
 
     return render_template(
         "panduan.html",
@@ -503,6 +586,16 @@ def panduan_page():
         trained_wib=format_datetime_wib(trained_iso) if trained_iso else "-",
         team=current_app.config.get("TEAM", []),
         samples=load_samples_manifest(),
+        per_class_rows=per_class_rows,
+        experiment_rows=experiment_rows,
+        active_cm=active_cm,
+        active_cm_src=cm_persen_url if active_cm == "persen" else cm_jumlah_url,
+        active_cm_alt=cm_toggle_options[1]["data_alt"] if active_cm == "persen" else cm_toggle_options[0]["data_alt"],
+        cm_toggle_options=cm_toggle_options,
+        active_kurva=active_kurva,
+        active_kurva_src=kurva_s2_url if active_kurva == "s2" else kurva_banding_url,
+        active_kurva_alt=kurva_toggle_options[1]["data_alt"] if active_kurva == "s2" else kurva_toggle_options[0]["data_alt"],
+        kurva_toggle_options=kurva_toggle_options,
     )
 
 

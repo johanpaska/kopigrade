@@ -125,3 +125,20 @@ def test_sample_routes_and_ground_truth_banners(tmp_path):
     for cls_key in CLASSES:
         assert f"/sampel/{cls_key}-1" in panduan_html
         assert f"/sampel/{cls_key}-2" in panduan_html
+
+    # 7. Verify TC-38 & TC-39 (T8.8): Interactive Panduan tables & toggles
+    assert "4. Perbandingan eksperimen" in panduan_html
+    assert "4.288.196" in panduan_html
+    assert "84,92%" in panduan_html
+    assert "0,4336" in panduan_html
+    assert "617.700" in panduan_html
+    assert "95,08%" in panduan_html
+    assert "0,1345" in panduan_html
+    assert "86,75%" in panduan_html
+    assert "0,3756" in panduan_html
+    assert "99,33%" in panduan_html  # Longberry recall from model_card.json
+
+    # Query-string toggles without JS
+    panduan_persen = client.get("/panduan?cm=persen&kurva=s2").get_data(as_text=True)
+    assert 'src="/static/reports/confusion_matrix_normalized.png"' in panduan_persen
+    assert 'src="/static/reports/curves_S2.png"' in panduan_persen

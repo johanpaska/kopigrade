@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% from 'partials/chip.html' import chip_class %}
 {% from 'partials/sample_chips.html' import render_panduan_samples_grid %}
+{% from 'partials/view_toggle.html' import render_view_toggle %}
 
 {% block content %}
 <div class="page-panduan" data-name="4. Panduan">
@@ -36,10 +37,10 @@
     <section class="card" aria-labelledby="sec-model">
       <h2 id="sec-model" class="section-title">3. Tentang model CNN kustom</h2>
       <p class="hasil-info-desc">
-        Model <strong>{{ model_card.get('model_name', 'kopigrade_cnn_S2') }}</strong> dibangun dan dilatih dari nol (<em>random initialization He normal</em>, <strong>tanpa model pre-trained / transfer learning</strong>) dengan 4 blok konvolusi (32→64→128→256 filter), BatchNormalization, Dropout, dan GlobalAveragePooling2D ({{ "{:,}".format(model_card.get('total_params', 617700)).replace(",", ".") }} parameter, input {{ model_card.get('input_size', [128, 128, 3])[0] }}×{{ model_card.get('input_size', [128, 128, 3])[1] }} RGB).
+        Model <strong>{{ model_card.get('architecture_name', 'kopigrade_cnn_S2') }}</strong> dibangun dan dilatih dari nol (<em>random initialization He normal</em>, <strong>tanpa model pre-trained / transfer learning</strong>) dengan 4 blok konvolusi (32→64→128→256 filter), BatchNormalization, Dropout, dan GlobalAveragePooling2D ({{ "{:,}".format(model_card.get('total_params', 617700)).replace(",", ".") }} parameter, input {{ model_card.get('input_size', [128, 128, 3])[0] }}×{{ model_card.get('input_size', [128, 128, 3])[1] }} RGB).
       </p>
       <p class="text-caption">
-        Dataset: <strong>{{ model_card.get('dataset', {}).get('name', 'USK-Coffee Dataset') }}</strong> ({{ "{:,}".format(model_card.get('dataset', {}).get('total_processed', 7999)).replace(",", ".") }} citra: {{ model_card.get('dataset', {}).get('splits', {}).get('train', 5599) }} latih · {{ model_card.get('dataset', {}).get('splits', {}).get('val', 1200) }} validasi · {{ model_card.get('dataset', {}).get('splits', {}).get('test', 1200) }} uji).
+        Dataset: <strong>{{ model_card.get('dataset', {}).get('name', 'USK-Coffee Dataset') }}</strong> ({{ "{:,}".format(model_card.get('dataset', {}).get('splits', {}).get('total', 7999)).replace(",", ".") }} citra: {{ model_card.get('dataset', {}).get('splits', {}).get('train', 5599) }} latih · {{ model_card.get('dataset', {}).get('splits', {}).get('val', 1200) }} validasi · {{ model_card.get('dataset', {}).get('splits', {}).get('test', 1200) }} uji).
       </p>
 
       <div class="metrics-grid">
@@ -53,11 +54,85 @@
         </div>
       </div>
 
+      {% if per_class_rows %}
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="Metrik evaluasi test set per kelas">
+          <thead>
+            <tr>
+              <th scope="col">Kelas</th>
+              <th scope="col">Presisi</th>
+              <th scope="col">Recall</th>
+              <th scope="col">F1</th>
+              <th scope="col">Uji</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in per_class_rows %}
+              <tr>
+                <td><strong>{{ row.name }}</strong></td>
+                <td>{{ row.precision_str }}</td>
+                <td>{{ row.recall_str }}</td>
+                <td>{{ row.f1_str }}</td>
+                <td>{{ row.support }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {{ render_view_toggle(cm_toggle_options, aria_label="Tampilan Confusion Matrix", id="cm-view-toggle") }}
+
       <button type="button" id="btn-open-cm" class="cm-preview-btn" aria-label="Perbesar gambar Confusion Matrix">
-        <img src="{{ url_for('static', filename='reports/confusion_matrix.png') }}"
-             alt="Confusion Matrix evaluasi test set KopiGrade"
+        <img id="cm-preview-img"
+             src="{{ active_cm_src }}"
+             alt="{{ active_cm_alt }}"
              loading="lazy">
         <span class="text-caption">Ketuk untuk memperbesar Confusion Matrix</span>
+      </button>
+    </section>
+
+    <section class="card" aria-labelledby="sec-eksperimen">
+      <h2 id="sec-eksperimen" class="section-title">4. Perbandingan eksperimen</h2>
+      <p class="text-caption">
+        Hasil eksperimen 3 skenario arsitektur &amp; augmentasi pada <em>validation set</em>:
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="Tabel perbandingan eksperimen model S1, S2, dan S3">
+          <thead>
+            <tr>
+              <th scope="col">Skenario</th>
+              <th scope="col">Parameter</th>
+              <th scope="col">Augmentasi</th>
+              <th scope="col">Epoch terbaik</th>
+              <th scope="col">Val acc</th>
+              <th scope="col">Val loss</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in experiment_rows %}
+              <tr{% if exp.selected %} class="data-table__row--selected"{% endif %}>
+                <td>{{ exp.variant }}</td>
+                <td>{{ exp.params_str }}</td>
+                <td>{{ exp.augment_str }}</td>
+                <td>{{ exp.best_epoch }}</td>
+                <td>{{ exp.val_acc_str }}</td>
+                <td>{{ exp.val_loss_str }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-caption">Model terpilih berdasarkan akurasi &amp; loss validasi (S2).</p>
+
+      {{ render_view_toggle(kurva_toggle_options, aria_label="Tampilan kurva pelatihan", id="kurva-view-toggle") }}
+
+      <button type="button" id="btn-open-kurva" class="cm-preview-btn" aria-label="Perbesar gambar kurva pelatihan">
+        <img id="kurva-preview-img"
+             src="{{ active_kurva_src }}"
+             alt="{{ active_kurva_alt }}"
+             loading="lazy">
+        <span class="text-caption">Ketuk untuk memperbesar kurva pelatihan</span>
       </button>
     </section>
 
@@ -89,33 +164,23 @@
 
 <dialog id="cm-dialog" class="zoom-dialog" aria-label="Confusion Matrix Layar Penuh">
   <div class="zoom-dialog__panel">
-    <img src="{{ url_for('static', filename='reports/confusion_matrix.png') }}"
-         alt="Confusion Matrix evaluasi test set KopiGrade">
+    <img id="cm-dialog-img"
+         src="{{ active_cm_src }}"
+         alt="{{ active_cm_alt }}">
     <button type="button" id="btn-close-cm" class="btn btn--secondary">Tutup</button>
+  </div>
+</dialog>
+
+<dialog id="kurva-dialog" class="zoom-dialog" aria-label="Kurva Pelatihan Layar Penuh">
+  <div class="zoom-dialog__panel">
+    <img id="kurva-dialog-img"
+         src="{{ active_kurva_src }}"
+         alt="{{ active_kurva_alt }}">
+    <button type="button" id="btn-close-kurva" class="btn btn--secondary">Tutup</button>
   </div>
 </dialog>
 {% endblock %}
 
 {% block scripts %}
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    var openBtn = document.getElementById("btn-open-cm");
-    var closeBtn = document.getElementById("btn-close-cm");
-    var dlg = document.getElementById("cm-dialog");
-    if (openBtn && dlg) {
-      openBtn.addEventListener("click", function () {
-        if (typeof dlg.showModal === "function") dlg.showModal();
-        else dlg.setAttribute("open", "open");
-      });
-      if (closeBtn) {
-        closeBtn.addEventListener("click", function () {
-          dlg.close();
-        });
-      }
-      dlg.addEventListener("click", function (ev) {
-        if (ev.target === dlg) dlg.close();
-      });
-    }
-  });
-</script>
+<script src="{{ url_for('static', filename='js/panduan.js') }}" defer></script>
 {% endblock %}
