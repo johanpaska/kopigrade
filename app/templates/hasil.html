@@ -180,7 +180,9 @@
   <div class="flex-spacer"></div>
 
   <div class="hasil-actions" data-name="Aksi">
-    {% if pred.saved %}
+    {% if pred.batch_id %}
+      <p class="text-caption" style="text-align: center;">Bagian dari lot · {{ lot_item_count }} biji</p>
+    {% elif pred.saved %}
       <button type="button" class="btn btn--primary btn--saved" disabled aria-disabled="true">
         Tersimpan ✓
       </button>
@@ -193,7 +195,11 @@
 
     <a href="{{ url_for('main.scan_page') }}" class="btn btn--secondary">Scan ulang</a>
 
-    {% if pred.saved %}
+    <div class="link-row">
+      <a href="/hasil/{{ pred.id }}/laporan" class="link-action">Cetak laporan</a>
+    </div>
+
+    {% if pred.saved and not pred.batch_id %}
       <form id="delete-history-form"
             class="hasil-delete-form"
             action="{{ url_for('main.hapus_hasil', pred_id=pred.id) }}"

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class %}
+
+{% block content %}
+<div class="page-lot-hasil" data-name="Hasil Lot">
+  <header class="header-bar">
+    <a href="{{ back_url }}" class="back-btn" aria-label="Kembali">
+      <span class="icon-22">
+        <img src="{{ url_for('static', filename='img/icon-back.svg') }}" alt="" width="22" height="22">
+      </span>
+    </a>
+    <h1 class="header-title">Hasil lot</h1>
+  </header>
+
+  <div class="hasil-photo-wrap">
+    <section class="card" aria-label="Ringkasan komposisi lot">
+      <p class="text-label-sm">Komposisi lot</p>
+      <div class="hasil-main-row">
+        <p class="hasil-class-title">{{ summary.n_ok }} biji</p>
+        <div class="status-chip status-chip--{{ status }}">
+          <span>{{ status_label }}</span>
+        </div>
+      </div>
+      <p class="text-caption">
+        Rata-rata keyakinan {{ mean_conf_str }} · {{ summary.n_low_conf }} foto kurang yakin
+      </p>
+
+      <div class="prob-list">
+        <p class="text-label-sm">Proporsi tiap kelas</p>
+        {% for row in class_rows %}
+          <div class="prob-row">
+            <span class="prob-row__label prob-row__label--lot">{{ row.label_with_count }}</span>
+            <div class="prob-row__track">
+              <div class="prob-row__fill prob-row__fill--{{ row.key }}"
+                   style="width: {{ row.bar_width_pct }}%"></div>
+            </div>
+            <span class="prob-row__pct">{{ row.pct_text }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="hasil-banner-wrap">
+    <div class="info-banner info-banner--{{ status }}" role="status">
+      <p class="info-banner__title">{{ status_title }}</p>
+      <p>{{ status_explanation }}</p>
+      {% if low_conf_note %}
+        <p style="margin-top: 6px;">{{ low_conf_note }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="text-caption lot-disclaimer">
+    Estimasi indikatif berdasarkan jumlah biji pada foto. Bukan pengganti uji mutu resmi SNI 01-2907-2008 yang memakai sistem nilai cacat berbasis berat sampel.
+  </p>
+
+  <p class="text-label-sm lot-items-heading">Rincian per biji</p>
+  <div class="riwayat-list">
+    {% for it in items %}
+      <a href="{{ it.detail_url }}" class="history-item">
+        <div class="history-item__thumb">
+          {% if not it.use_bean_placeholder %}
+            <img src="{{ it.thumb_url }}"
+                 alt=""
+                 class="history-item__thumb-img"
+                 loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.removeAttribute('hidden');">
+            <div class="bean-box bean-box--40" hidden>
+              <div class="bean-rotate">
+                <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}" alt="" width="20.8" height="30.4004">
+              </div>
+            </div>
+          {% else %}
+            <div class="bean-box bean-box--40">
+              <div class="bean-rotate">
+                <img src="{{ url_for('static', filename='img/bean-riwayat.svg') }}" alt="" width="20.8" height="30.4004">
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        <div class="history-item__body">
+          <p class="history-item__title">{{ it.label_name }}</p>
+          <p class="history-item__meta">Biji #{{ it.index }}</p>
+          <p class="history-item__meta">Yakin {{ it.confidence_text }}</p>
+        </div>
+        {{ chip_class(it.label_key, it.label_name) }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if failed_list %}
+    <div class="lot-failed-summary">
+      <p class="text-caption"><strong>{{ failed_list | length }} foto dilewati</strong></p>
+      <ul class="lot-failed-ul">
+        {% for f in failed_list %}
+          <li class="text-caption">{{ f.name }}: {{ f.reason }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="flex-spacer"></div>
+
+  <div class="hasil-actions">
+    {% if batch.saved %}
+      <button type="button" class="btn btn--primary btn--saved" disabled aria-disabled="true">
+        Tersimpan ✓
+      </button>
+    {% else %}
+      <form action="{{ url_for('lot.lot_simpan', batch_id=batch.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--primary">Simpan lot ke riwayat</button>
+      </form>
+    {% endif %}
+
+    <a href="{{ url_for('lot.lot_upload_page') }}" class="btn btn--secondary">Periksa lot baru</a>
+
+    <div class="link-row">
+      <a href="/lot/{{ batch.id }}/unduh.csv" class="link-action">Unduh CSV</a>
+      <span class="link-row__dot" aria-hidden="true">·</span>
+      <a href="/lot/{{ batch.id }}/laporan" class="link-action">Cetak laporan</a>
+      {% if batch.saved %}
+        <span class="link-row__dot" aria-hidden="true">·</span>
+        <form id="delete-lot-form"
+              action="{{ url_for('lot.lot_hapus', batch_id=batch.id) }}"
+              method="post"
+              style="display: inline; width: auto;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+                  class="link-action link-action--danger"
+                  onclick="return window.confirm('Hapus lot ini beserta semua fotonya?');">
+            Hapus lot
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
