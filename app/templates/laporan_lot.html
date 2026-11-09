@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-report" data-name="Laporan Lot">
+  <header class="report-header">
+    <div class="report-brand">
+      <span class="report-brand__icon">
+        <img src="{{ url_for('static', filename='img/bean.svg') }}" alt="" width="14" height="20">
+      </span>
+      <span>KopiGrade</span>
+    </div>
+    <h1 class="report-title">Laporan Pemeriksaan Lot Biji Kopi</h1>
+    <p class="text-caption">ID Lot: {{ batch.id }} · Waktu: {{ created_wib }} WIB</p>
+  </header>
+
+  <section class="card" aria-label="Ringkasan komposisi lot">
+    <div class="hasil-main-row">
+      <div>
+        <p class="text-label-sm">Komposisi lot</p>
+        <p class="hasil-class-title">{{ summary.n_ok }} biji</p>
+      </div>
+      <div class="status-chip status-chip--{{ status }}">
+        <span>{{ status_label }}</span>
+      </div>
+    </div>
+    <p class="text-caption">
+      Rata-rata keyakinan {{ mean_conf_str }} · {{ summary.n_low_conf }} foto kurang yakin
+    </p>
+
+    <div class="data-table-wrap">
+      <table class="data-table" aria-label="Tabel komposisi kelas lot">
+        <thead>
+          <tr>
+            <th scope="col">Kelas</th>
+            <th scope="col">Tingkat mutu</th>
+            <th scope="col">Jumlah biji</th>
+            <th scope="col">Proporsi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in class_rows %}
+            <tr>
+              <td><strong>{{ row.name }}</strong></td>
+              <td>Mutu {{ row.mutu }}</td>
+              <td>{{ row.count }}</td>
+              <td>{{ row.pct_text }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-banner info-banner--{{ status }}">
+      <p class="info-banner__title">{{ status_title }}</p>
+      <p>{{ status_explanation }}</p>
+      {% if low_conf_note %}
+        <p style="margin-top: 4px;">{{ low_conf_note }}</p>
+      {% endif %}
+    </div>
+
+    <p class="text-caption">
+      Estimasi indikatif berdasarkan jumlah biji pada foto. Bukan pengganti uji mutu resmi SNI 01-2907-2008 yang memakai sistem nilai cacat berbasis berat sampel.
+    </p>
+  </section>
+
+  <section class="card" aria-label="Rincian per biji">
+    <h2 class="history-item__title">Rincian per biji ({{ summary.n_ok }} biji)</h2>
+    <div class="data-table-wrap">
+      <table class="data-table" aria-label="Tabel rincian per biji dalam lot">
+        <thead>
+          <tr>
+            <th scope="col">No</th>
+            <th scope="col">Foto</th>
+            <th scope="col">Kelas</th>
+            <th scope="col">Keyakinan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+            <tr>
+              <td>#{{ it.index }}</td>
+              <td>
+                {% if not it.use_bean_placeholder %}
+                  <img src="{{ it.thumb_url }}" alt="" class="report-thumb-cell">
+                {% else %}
+                  <span class="text-caption">-</span>
+                {% endif %}
+              </td>
+              <td>{{ chip_class(it.label_key, it.label_name) }}</td>
+              <td>{{ it.confidence_text }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Informasi model">
+    <p class="text-caption">
+      <strong>Informasi model:</strong> Versi {{ model_version }} · CNN kustom dilatih dari nol · Akurasi test set {{ test_acc_str }} · Macro F1 {{ macro_f1_str }}.
+    </p>
+  </section>
+
+  <footer class="report-footer">
+    Dicetak {{ printed_wib }} WIB
+  </footer>
+
+  <div class="report-actions no-print">
+    <button type="button" class="btn btn--primary" onclick="window.print();">
+      Cetak / simpan PDF
+    </button>
+    <a href="{{ url_for('lot.lot_hasil_page', batch_id=batch.id) }}" class="btn btn--secondary">
+      Kembali
+    </a>
+  </div>
+</div>
+{% endblock %}

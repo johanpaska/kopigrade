@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import json
 from pathlib import Path
 import re
 from typing import Any
@@ -32,7 +34,7 @@ from app.database import (
 from app.export import build_predictions_csv, make_csv_response, wib_filename_timestamp
 from app.predictor import get_predictor
 from app.storage import ERROR_MESSAGES, UploadError, save_upload, validate_upload
-from app.utils import format_datetime_wib, format_percent, verify_csrf
+from app.utils import format_datetime_wib, format_number_id, format_percent, verify_csrf
 from src.config import CLASSES, CLASS_DISPLAY, CLASS_METADATA
 
 lot_bp = Blueprint("lot", __name__)
@@ -350,6 +352,27 @@ def lot_unduh_csv(batch_id: str):
     ts = wib_filename_timestamp()
     filename = f"kopigrade-lot-{batch_id[:8]}-{ts}.csv"
     return make_csv_response(csv_text, filename)
+
+
+@lot_bp.get("/lot/<batch_id>/laporan")
+def lot_laporan_page(batch_id: str):
+    """Halaman laporan pemeriksaan lot siap cetak A4 / simpan PDF (FR-14.7 & FR-14.9)."""
+    ctx = build_lot_view_context(batch_id)
+    card_path = Path(current_app.config["MODEL_CARD_PATH"])
+    card = json.loads(card_path.read_text(encoding="utf-8")) if card_path.exists() else {}
+    metrics = card.get("test_metrics", {})
+
+    return render_template(
+        "laporan_lot.html",
+        page_title="Laporan lot",
+        show_tab_bar=False,
+        active_tab="scan",
+        model_version=str(card.get("version", "1.0.0-s2")),
+        test_acc_str=format_percent(metrics.get("accuracy", 0.9583), decimals=2),
+        macro_f1_str=format_number_id(metrics.get("macro_f1", 0.9581), decimals=4),
+        printed_wib=format_datetime_wib(datetime.now(timezone.utc).isoformat()),
+        **ctx,
+    )
 
 
 @lot_bp.post("/lot/<batch_id>/simpan")

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% from 'partials/chip.html' import chip_class %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-report" data-name="Laporan Hasil">
+  <header class="report-header">
+    <div class="report-brand">
+      <span class="report-brand__icon">
+        <img src="{{ url_for('static', filename='img/bean.svg') }}" alt="" width="14" height="20">
+      </span>
+      <span>KopiGrade</span>
+    </div>
+    <h1 class="report-title">Laporan Pemeriksaan Mutu Biji Kopi</h1>
+    <p class="text-caption">ID: {{ pred.id }} · Waktu: {{ created_wib }} WIB</p>
+  </header>
+
+  {% if pred.image_file %}
+    <div class="report-photos{% if not has_cam %} report-photos--single{% endif %}">
+      <div class="report-photo-card">
+        <img src="{{ url_for('main.media_file', kind='image', filename=pred.image_file) }}"
+             alt="Foto biji kopi"
+             class="report-photo-card__img">
+        <span class="report-photo-card__lbl">Foto asli</span>
+      </div>
+      {% if has_cam %}
+        <div class="report-photo-card">
+          <img src="{{ url_for('main.hasil_fokus_jpg', pred_id=pred.id) }}"
+               alt="Peta area fokus AI"
+               class="report-photo-card__img">
+          <span class="report-photo-card__lbl">Area fokus AI (Grad-CAM)</span>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <section class="card" aria-label="Hasil klasifikasi utama">
+    <div class="hasil-main-row">
+      <div>
+        <p class="text-label-sm">Kelas mutu prediksi</p>
+        <p class="hasil-class-title">{{ label_name }}</p>
+      </div>
+      <div class="chip-confidence">
+        <span>Yakin {{ confidence_text }}</span>
+      </div>
+    </div>
+
+    <div class="data-table-wrap">
+      <table class="data-table" aria-label="Tabel probabilitas kelas">
+        <thead>
+          <tr>
+            <th scope="col">Kelas</th>
+            <th scope="col">Tingkat mutu</th>
+            <th scope="col">Probabilitas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in probabilities %}
+            <tr{% if loop.first %} class="data-table__row--selected"{% endif %}>
+              <td>{{ p.name }}</td>
+              <td>Mutu {{ p.mutu }}</td>
+              <td>{{ p.prob_text }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      {{ chip_class(pred.label_key, label_name) }}
+    </div>
+    <p class="hasil-info-desc">{{ description }}</p>
+    <p class="hasil-info-rec">{{ recommendation }}</p>
+  </section>
+
+  {% if morph_view and morph_view.reliable %}
+    <section class="card" aria-label="Analisis bentuk dan warna pendukung">
+      <div>
+        <h2 class="history-item__title">Analisis bentuk &amp; warna</h2>
+        <p class="text-caption">Pendukung, bukan bagian dari keputusan CNN.</p>
+      </div>
+      <div class="kv-list">
+        <div class="kv-list__row">
+          <span class="kv-list__label">Rasio panjang : lebar</span>
+          <span class="kv-list__value">{{ morph_view.aspect_ratio_str }}</span>
+        </div>
+        <div class="kv-list__row">
+          <span class="kv-list__label">Kebulatan</span>
+          <span class="kv-list__value">{{ morph_view.roundness_str }}</span>
+        </div>
+        <div class="kv-list__row">
+          <span class="kv-list__label">Luas biji di foto</span>
+          <span class="kv-list__value">{{ morph_view.area_pct_str }}</span>
+        </div>
+        <div class="kv-list__row">
+          <span class="kv-list__label">Warna rata-rata</span>
+          <span class="kv-list__value">
+            <span class="color-swatch" style="background-color: {{ morph_view.mean_rgb }};" aria-hidden="true"></span>
+            {{ morph_view.mean_rgb }}
+          </span>
+        </div>
+        <div class="kv-list__row">
+          <span class="kv-list__label">Kecerahan</span>
+          <span class="kv-list__value">{{ morph_view.brightness_str }}</span>
+        </div>
+        <div class="kv-list__row">
+          <span class="kv-list__label">Area gelap</span>
+          <span class="kv-list__value">{{ morph_view.dark_pct_str }}</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="card" aria-label="Informasi model dan catatan">
+    <p class="text-caption">
+      <strong>Informasi model:</strong> Versi {{ pred.model_version }} · CNN kustom dilatih dari nol · Akurasi test set {{ test_acc_str }} · Macro F1 {{ macro_f1_str }}.
+    </p>
+    <p class="text-caption">
+      <strong>Disclaimer:</strong> Hasil klasifikasi berbasis pengolahan citra satu biji kopi sebagai alat bantu penyortiran awal, bukan pengganti sertifikasi mutu laboratorium resmi SNI 01-2907-2008.
+    </p>
+  </section>
+
+  <footer class="report-footer">
+    Dicetak {{ printed_wib }} WIB
+  </footer>
+
+  <div class="report-actions no-print">
+    <button type="button" class="btn btn--primary" onclick="window.print();">
+      Cetak / simpan PDF
+    </button>
+    <a href="{{ url_for('main.hasil_page', pred_id=pred.id) }}" class="btn btn--secondary">
+      Kembali
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 from pathlib import Path
@@ -393,6 +394,49 @@ def hasil_fokus_jpg(pred_id: str):
     resp = send_file(buf, mimetype="image/jpeg", max_age=86400)
     resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
+
+
+@main_bp.get("/hasil/<pred_id>/laporan")
+def hasil_laporan_page(pred_id: str):
+    """Halaman laporan pemeriksaan siap cetak A4 / simpan PDF (FR-14.7 & FR-14.8)."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    record = get_prediction(pred_id)
+    if record is None:
+        abort(404)
+
+    labels, card = _load_labels_and_card()
+    meta_by_key = {m["key"]: m for m in labels}
+    cls_meta = meta_by_key.get(record["label_key"], CLASS_METADATA.get(record["label_key"], {}))
+    label_name = cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"]))
+
+    probs = record["probabilities"]
+    for item in probs:
+        if "prob_text" not in item:
+            item["prob_text"] = format_percent(item["prob"], decimals=1)
+
+    cam_arr = nested_list_to_cam(record.get("cam"))
+    has_cam = bool(cam_arr is not None and record.get("image_file"))
+    metrics = card.get("test_metrics", {})
+
+    return render_template(
+        "laporan_hasil.html",
+        page_title="Laporan pemeriksaan",
+        show_tab_bar=False,
+        active_tab="scan",
+        pred=record,
+        label_name=label_name,
+        description=cls_meta.get("description", ""),
+        recommendation=cls_meta.get("recommendation", ""),
+        confidence_text=format_percent(record["confidence"], decimals=1),
+        created_wib=format_datetime_wib(record["created_at"]),
+        printed_wib=format_datetime_wib(datetime.now(timezone.utc).isoformat()),
+        probabilities=probs,
+        has_cam=has_cam,
+        morph_view=_format_morph_view(record.get("morph")),
+        test_acc_str=format_percent(metrics.get("accuracy", 0.9583), decimals=2),
+        macro_f1_str=format_number_id(metrics.get("macro_f1", 0.9581), decimals=4),
+    )
 
 
 @main_bp.post("/hasil/<pred_id>/simpan")

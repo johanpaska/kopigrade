@@ -143,3 +143,24 @@ def test_riwayat_and_lot_csv_export_format_and_filters(tmp_path):
     lines_lot_items = [line for line in res_lot_items.data.decode("utf-8-sig").split("\r\n") if line]
     assert lines_lot_items[0] == ";".join(PREDICTION_CSV_COLUMNS)
     assert len(lines_lot_items) - 1 == 2
+
+    # 5. Verify TC-34 & TC-35 (T8.13): Printable report pages /hasil/<id>/laporan and /lot/<id>/laporan
+    pred_id = "1" * 32
+    rep_hasil = client.get(f"/hasil/{pred_id}/laporan")
+    assert rep_hasil.status_code == 200
+    rep_hasil_html = rep_hasil.get_data(as_text=True)
+    assert "Laporan Pemeriksaan Mutu Biji Kopi" in rep_hasil_html
+    assert "CNN kustom dilatih dari nol" in rep_hasil_html
+    assert "Cetak / simpan PDF" in rep_hasil_html
+    assert "print.css" in rep_hasil_html
+
+    rep_lot = client.get(f"/lot/{batch_id}/laporan")
+    assert rep_lot.status_code == 200
+    rep_lot_html = rep_lot.get_data(as_text=True)
+    assert "Laporan Pemeriksaan Lot Biji Kopi" in rep_lot_html
+    assert "SNI 01-2907-2008" in rep_lot_html
+    assert "Rincian per biji (2 biji)" in rep_lot_html
+    assert "print.css" in rep_lot_html
+
+    assert client.get("/hasil/invalid/laporan").status_code == 404
+    assert client.get("/lot/invalid/laporan").status_code == 404

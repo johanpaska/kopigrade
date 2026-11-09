@@ -62,3 +62,4 @@
 | T8.10 | DONE | 2026-11-09 | A3 | `pytest tests/test_lot.py` 2 passed (TC-24–TC-28); UI unggah lot (`lot.html`), pengiriman berurutan & validasi di `lot.js`, serta link entri di layar Scan (D10) |
 | T8.11 | DONE | 2026-11-09 | A3 | `pytest tests/test_lot.py` 2 passed (TC-29–TC-31); UI Hasil lot (`lot_hasil.html`), filter Riwayat "Lot" (D15), serta tampilan item lot di Hasil (`from=lot`) |
 | T8.12 | DONE | 2026-11-09 | A2 | `pytest tests/test_export_csv.py` 2 passed (TC-32 & TC-33); ekspor CSV Riwayat & Lot dengan UTF-8 BOM, pemisah `;`, desimal koma, CRLF, dan proteksi CSV injection |
+| T8.13 | DONE | 2026-11-09 | A3 | `pytest tests/test_export_csv.py` 2 passed (TC-34 & TC-35); halaman laporan siap cetak `/hasil/<id>/laporan` & `/lot/<id>/laporan` beserta stylesheet A4 `@media print` (`print.css`) |
