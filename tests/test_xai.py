@@ -132,6 +132,7 @@ def test_hasil_view_toggle_and_fokus_route(tmp_path):
         {
             "DATABASE": tmp_path / "test.sqlite",
             "UPLOAD_DIR": tmp_path / "uploads",
+            "MODEL_BACKEND": "tflite",
         },
     )
     client = app.test_client()

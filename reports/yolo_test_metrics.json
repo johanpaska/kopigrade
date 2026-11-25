@@ -1,0 +1,73 @@
+{
+  "name": "KopiGrade Arabica Bean Quality Detector (YOLO11s)",
+  "architecture_name": "yolo11s_kopigrade",
+  "model_type": "object_detection",
+  "framework": "Ultralytics YOLO11s -> ONNX Runtime",
+  "version": "2.0.0-yolo11s",
+  "trained_at": "2026-11-25T12:25:49.371114+00:00",
+  "pretrained": true,
+  "input_size": [
+    640,
+    640,
+    3
+  ],
+  "classes": [
+    "premium",
+    "longberry",
+    "peaberry",
+    "defect"
+  ],
+  "total_params": 9429340,
+  "onnx_size_mb": 36.18,
+  "dataset": {
+    "name": "USK-Coffee Dataset (Multi-Bean Synthetic + Studio Detection, 640×640)",
+    "splits": {
+      "train": 3600,
+      "val": 600,
+      "test": 600,
+      "total": 4800,
+      "source_single_test": 1200
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.9142,
+    "macro_f1": 0.9147,
+    "per_class": {
+      "premium": {
+        "precision": 0.8498,
+        "recall": 0.8867,
+        "f1": 0.8679,
+        "support": 300
+      },
+      "longberry": {
+        "precision": 0.9559,
+        "recall": 0.94,
+        "f1": 0.9479,
+        "support": 300
+      },
+      "peaberry": {
+        "precision": 0.9676,
+        "recall": 0.8967,
+        "f1": 0.9308,
+        "support": 300
+      },
+      "defect": {
+        "precision": 0.8917,
+        "recall": 0.9333,
+        "f1": 0.9121,
+        "support": 300
+      }
+    },
+    "detection_multi_bean": {
+      "precision": 0.9341,
+      "recall": 0.9182,
+      "mAP50": 0.9708,
+      "mAP50_95": 0.9614
+    },
+    "external_defect_50": {
+      "tested": 50,
+      "defect_correct": 40,
+      "defect_rate": 0.8
+    }
+  }
+}

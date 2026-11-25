@@ -13,6 +13,7 @@ import numpy as np
 from app.morphology import analyze as analyze_morphology
 from app.utils import format_percent
 from app.xai import cam_to_nested_list, compute_gradcam, load_head_weights
+from app.yolo_detector import DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD, YoloOnnxDetector
 from src.config import IMG_SIZE
 from src.preprocess import load_image, to_array, to_model_image
 
@@ -44,8 +45,14 @@ class Predictor:
         xai_tflite_path: Path | None = None,
         head_weights_path: Path | None = None,
         morph_enabled: bool = True,
+        yolo_onnx_path: Path | None = None,
+        yolo_conf_threshold: float = DEFAULT_CONF_THRESHOLD,
+        yolo_iou_threshold: float = DEFAULT_IOU_THRESHOLD,
     ) -> None:
         self.backend_requested = backend.lower()
+        self.yolo_onnx_path = Path(yolo_onnx_path) if yolo_onnx_path else None
+        self.yolo_conf_threshold = float(yolo_conf_threshold)
+        self.yolo_iou_threshold = float(yolo_iou_threshold)
         self.tflite_path = Path(tflite_path)
         self.keras_path = Path(keras_path)
         self.labels_path = Path(labels_path)
@@ -65,10 +72,11 @@ class Predictor:
         self.model_card: dict[str, Any] = (
             json.loads(self.model_card_path.read_text(encoding="utf-8"))
             if self.model_card_path.exists()
-            else {"version": "1.0.0-s2", "input_size": [IMG_SIZE, IMG_SIZE, 3]}
+            else {"version": "2.0.0-yolo11s", "input_size": [640, 640, 3]}
         )
-        self.model_version: str = str(self.model_card.get("version", "1.0.0-s2"))
+        self.model_version: str = str(self.model_card.get("version", "2.0.0-yolo11s"))
 
+        self._yolo_detector: YoloOnnxDetector | None = None
         self._interpreter = None
         self._input_index: int = 0
         self._output_index: int = 0
@@ -80,8 +88,22 @@ class Predictor:
         self._load_and_warmup()
 
     def _load_and_warmup(self) -> None:
+        use_yolo = (
+            self.backend_requested in ("yolo", "yolo_onnx", "onnx")
+            and self.yolo_onnx_path is not None
+            and self.yolo_onnx_path.exists()
+        )
+        if use_yolo:
+            self._yolo_detector = YoloOnnxDetector(
+                self.yolo_onnx_path,
+                conf_threshold=self.yolo_conf_threshold,
+                iou_threshold=self.yolo_iou_threshold,
+            )
+            self.active_backend = "yolo11s-onnx (onnxruntime)"
+            return
+
         use_xai_tflite = (
-            self.backend_requested == "tflite"
+            self.backend_requested in ("tflite", "yolo_onnx")
             and self.xai_enabled
             and self.xai_tflite_path is not None
             and self.xai_tflite_path.exists()
@@ -110,7 +132,7 @@ class Predictor:
             self._fmap_output_index = fmap_idx
             self._head_weights = load_head_weights(self.head_weights_path)
             self.active_backend = f"tflite-xai ({provider})"
-        elif self.backend_requested == "tflite" and self.tflite_path.exists():
+        elif self.backend_requested in ("tflite", "yolo_onnx") and self.tflite_path.exists():
             interp, provider = _create_tflite_interpreter(self.tflite_path)
             interp.allocate_tensors()
             in_det = interp.get_input_details()[0]
@@ -134,7 +156,7 @@ class Predictor:
             self.active_backend = "keras"
         else:
             raise FileNotFoundError(
-                f"Model tidak ditemukan di {self.tflite_path} maupun {self.keras_path}"
+                f"Model tidak ditemukan di {self.yolo_onnx_path}, {self.tflite_path}, maupun {self.keras_path}"
             )
 
         # Warm-up dengan input nol
@@ -154,8 +176,158 @@ class Predictor:
             probs = self._keras_model.predict(batch, verbose=0)[0]
             return np.asarray(probs, dtype=np.float32), None
 
+    def _predict_yolo(self, image_source: Any) -> dict[str, Any]:
+        """Menjalankan deteksi objek multi-biji YOLO11s ONNX dan menyusun ringkasan terstruktur."""
+        t0 = time.perf_counter()
+        loaded = load_image(image_source)
+        with self._infer_lock:
+            detections = self._yolo_detector.detect(loaded)  # type: ignore[union-attr]
+        elapsed_ms = max(1, int(round((time.perf_counter() - t0) * 1000.0)))
+
+        n_det = len(detections)
+        label_by_key = {m["key"]: m for m in self.labels}
+
+        if n_det == 0:
+            # Tidak ada biji kopi yang terdeteksi
+            prob_items = [
+                {
+                    "index": idx,
+                    "key": meta["key"],
+                    "name": meta["name"],
+                    "mutu": int(meta["mutu"]),
+                    "prob": 0.0,
+                    "prob_text": format_percent(0.0, decimals=1),
+                    "bar_width_pct": 0.0,
+                }
+                for idx, meta in enumerate(self.labels)
+            ]
+            fallback_meta = label_by_key.get("defect", self.labels[0])
+            return {
+                "label_key": fallback_meta["key"],
+                "label_name": "Tidak terdeteksi",
+                "mutu": int(fallback_meta["mutu"]),
+                "description": "Tidak ada biji kopi yang terdeteksi pada foto ini.",
+                "recommendation": "Pastikan biji kopi terlihat jelas, fokus tajam, dan pencahayaan merata, lalu coba foto ulang.",
+                "confidence": 0.0,
+                "confidence_text": format_percent(0.0, decimals=1),
+                "probabilities": prob_items,
+                "low_confidence": True,
+                "inference_ms": elapsed_ms,
+                "model_version": self.model_version,
+                "backend": self.active_backend,
+                "cam": None,
+                "morph": None,
+                "detections": [],
+                "detected_count": 0,
+            }
+
+        if n_det == 1:
+            det = detections[0]
+            det_probs = det.get("probabilities", {})
+            prob_items = []
+            for idx, meta in enumerate(self.labels):
+                p_val = float(det_probs.get(meta["key"], 0.0))
+                prob_items.append(
+                    {
+                        "index": idx,
+                        "key": meta["key"],
+                        "name": meta["name"],
+                        "mutu": int(meta["mutu"]),
+                        "prob": round(p_val, 6),
+                        "prob_text": format_percent(p_val, decimals=1),
+                        "bar_width_pct": round(max(1.2, p_val * 100.0), 1) if p_val > 0 else 0.0,
+                    }
+                )
+            prob_items.sort(key=lambda item: item["prob"], reverse=True)
+            top_key = det["label_key"]
+            top_meta = label_by_key[top_key]
+            conf = float(det["confidence"])
+
+            morph_data: dict[str, Any] | None = None
+            if self.morph_enabled:
+                # Analisis morfologi pada crop area biji (dengan padding 18% agar latar terlihat untuk Otsu)
+                orig_w, orig_h = loaded.size
+                bx1, by1, bx2, by2 = det["bbox_norm"]
+                bw = (bx2 - bx1) * orig_w
+                bh = (by2 - by1) * orig_h
+                pad = max(bw, bh) * 0.22
+                cx1 = max(0, int(round(bx1 * orig_w - pad)))
+                cy1 = max(0, int(round(by1 * orig_h - pad)))
+                cx2 = min(orig_w, int(round(bx2 * orig_w + pad)))
+                cy2 = min(orig_h, int(round(by2 * orig_h + pad)))
+                crop_img = loaded.crop((cx1, cy1, cx2, cy2)) if (cx2 - cx1 >= 16 and cy2 - cy1 >= 16) else loaded
+                morph_data = analyze_morphology(to_model_image(crop_img, size=IMG_SIZE))
+
+            return {
+                "label_key": top_key,
+                "label_name": top_meta["name"],
+                "mutu": int(top_meta["mutu"]),
+                "description": top_meta["description"],
+                "recommendation": top_meta["recommendation"],
+                "confidence": round(conf, 6),
+                "confidence_text": format_percent(conf, decimals=1),
+                "probabilities": prob_items,
+                "low_confidence": conf < self.low_confidence_threshold,
+                "inference_ms": elapsed_ms,
+                "model_version": self.model_version,
+                "backend": self.active_backend,
+                "cam": None,
+                "morph": morph_data,
+                "detections": detections,
+                "detected_count": 1,
+            }
+
+        # Multi-biji (>1 biji dalam 1 foto): hitung proporsi komposisi per kelas
+        counts = {m["key"]: 0 for m in self.labels}
+        for d in detections:
+            if d["label_key"] in counts:
+                counts[d["label_key"]] += 1
+
+        prob_items = []
+        for idx, meta in enumerate(self.labels):
+            cnt = counts[meta["key"]]
+            ratio = cnt / float(n_det)
+            prob_items.append(
+                {
+                    "index": idx,
+                    "key": meta["key"],
+                    "name": meta["name"],
+                    "mutu": int(meta["mutu"]),
+                    "count": cnt,
+                    "prob": round(ratio, 6),
+                    "prob_text": format_percent(ratio, decimals=1),
+                    "bar_width_pct": round(max(1.2, ratio * 100.0), 1) if cnt > 0 else 0.0,
+                }
+            )
+        prob_items.sort(key=lambda item: (item["count"], item["prob"]), reverse=True)
+        top_key = prob_items[0]["key"]
+        top_meta = label_by_key[top_key]
+        avg_conf = sum(float(d["confidence"]) for d in detections) / float(n_det)
+
+        return {
+            "label_key": top_key,
+            "label_name": top_meta["name"],
+            "mutu": int(top_meta["mutu"]),
+            "description": top_meta["description"],
+            "recommendation": top_meta["recommendation"],
+            "confidence": round(avg_conf, 6),
+            "confidence_text": format_percent(avg_conf, decimals=1),
+            "probabilities": prob_items,
+            "low_confidence": avg_conf < self.low_confidence_threshold,
+            "inference_ms": elapsed_ms,
+            "model_version": self.model_version,
+            "backend": self.active_backend,
+            "cam": None,
+            "morph": None,
+            "detections": detections,
+            "detected_count": n_det,
+        }
+
     def predict(self, image_source: Any) -> dict[str, Any]:
         """Melakukan preprocessing identik training dan mengembalikan hasil prediksi terstruktur."""
+        if self._yolo_detector is not None:
+            return self._predict_yolo(image_source)
+
         t0 = time.perf_counter()
         loaded = load_image(image_source)
         model_img = to_model_image(loaded, size=IMG_SIZE)
@@ -242,6 +414,9 @@ def get_predictor(app=None) -> Predictor:
                     xai_tflite_path=Path(cfg["MODEL_XAI_TFLITE_PATH"]) if cfg.get("MODEL_XAI_TFLITE_PATH") else None,
                     head_weights_path=Path(cfg["HEAD_WEIGHTS_PATH"]) if cfg.get("HEAD_WEIGHTS_PATH") else None,
                     morph_enabled=bool(cfg.get("MORPH_ENABLED", True)),
+                    yolo_onnx_path=Path(cfg["MODEL_YOLO_ONNX_PATH"]) if cfg.get("MODEL_YOLO_ONNX_PATH") else None,
+                    yolo_conf_threshold=float(cfg.get("YOLO_CONF_THRESHOLD", DEFAULT_CONF_THRESHOLD)),
+                    yolo_iou_threshold=float(cfg.get("YOLO_IOU_THRESHOLD", DEFAULT_IOU_THRESHOLD)),
                 )
     return _PREDICTOR_INSTANCE
 

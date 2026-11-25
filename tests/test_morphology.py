@@ -81,6 +81,7 @@ def test_hasil_morphology_card_rendered_and_unreliable_fallback(tmp_path):
         {
             "DATABASE": tmp_path / "test.sqlite",
             "UPLOAD_DIR": tmp_path / "uploads",
+            "MODEL_BACKEND": "tflite",
         },
     )
     client = app.test_client()

@@ -25,7 +25,12 @@ class Config:
     DATABASE: Path = Path(os.environ.get("DATABASE", str(ROOT_DIR / "instance" / "kopigrade.sqlite")))
 
     MODEL_DIR: Path = ROOT_DIR / "model"
-    MODEL_BACKEND: str = os.environ.get("MODEL_BACKEND", "tflite").lower()
+    MODEL_BACKEND: str = os.environ.get("MODEL_BACKEND", "yolo_onnx").lower()
+    MODEL_YOLO_ONNX_PATH: Path = Path(
+        os.environ.get("MODEL_YOLO_ONNX_PATH", str(MODEL_DIR / "coffee_yolo.onnx"))
+    )
+    YOLO_CONF_THRESHOLD: float = float(os.environ.get("YOLO_CONF_THRESHOLD", "0.25"))
+    YOLO_IOU_THRESHOLD: float = float(os.environ.get("YOLO_IOU_THRESHOLD", "0.48"))
     MODEL_TFLITE_PATH: Path = Path(os.environ.get("MODEL_TFLITE_PATH", str(MODEL_DIR / "coffee_cnn.tflite")))
     MODEL_XAI_TFLITE_PATH: Path = Path(os.environ.get("MODEL_XAI_TFLITE_PATH", str(MODEL_DIR / "coffee_cnn_xai.tflite")))
     HEAD_WEIGHTS_PATH: Path = Path(os.environ.get("HEAD_WEIGHTS_PATH", str(MODEL_DIR / "head_weights.npz")))

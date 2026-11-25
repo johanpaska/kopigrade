@@ -35,13 +35,22 @@
     </section>
 
     <section class="card" aria-labelledby="sec-model">
-      <h2 id="sec-model" class="section-title">3. Tentang model CNN kustom</h2>
+      <h2 id="sec-model" class="section-title">3. Tentang model AI</h2>
+      {% if model_card.get('model_type') == 'object_detection' %}
+      <p class="hasil-info-desc">
+        Model <strong>{{ model_card.get('architecture_name', 'yolo11s_kopigrade') }}</strong> (<em>Ultralytics YOLO11s Object Detection</em>) dilatih ulang (<em>fine-tuning</em>) pada dataset deteksi multi-biji KopiGrade untuk mendeteksi <strong>1 hingga banyak biji kopi sekaligus</strong> dalam satu foto ({{ "{:,}".format(model_card.get('total_params', 9414348)).replace(",", ".") }} parameter, input {{ model_card.get('input_size', [640, 640, 3])[0] }}×{{ model_card.get('input_size', [640, 640, 3])[1] }} RGB, diekspor ke ONNX Runtime).
+      </p>
+      <p class="text-caption">
+        Dataset: <strong>{{ model_card.get('dataset', {}).get('name', 'USK-Coffee Multi-Bean Detection') }}</strong> ({{ "{:,}".format(model_card.get('dataset', {}).get('splits', {}).get('total', 4800)).replace(",", ".") }} citra deteksi: {{ model_card.get('dataset', {}).get('splits', {}).get('train', 3600) }} latih · {{ model_card.get('dataset', {}).get('splits', {}).get('val', 600) }} validasi · {{ model_card.get('dataset', {}).get('splits', {}).get('test', 600) }} uji).
+      </p>
+      {% else %}
       <p class="hasil-info-desc">
         Model <strong>{{ model_card.get('architecture_name', 'kopigrade_cnn_S2') }}</strong> dibangun dan dilatih dari nol (<em>random initialization He normal</em>, <strong>tanpa model pre-trained / transfer learning</strong>) dengan 4 blok konvolusi (32→64→128→256 filter), BatchNormalization, Dropout, dan GlobalAveragePooling2D ({{ "{:,}".format(model_card.get('total_params', 617700)).replace(",", ".") }} parameter, input {{ model_card.get('input_size', [128, 128, 3])[0] }}×{{ model_card.get('input_size', [128, 128, 3])[1] }} RGB).
       </p>
       <p class="text-caption">
         Dataset: <strong>{{ model_card.get('dataset', {}).get('name', 'USK-Coffee Dataset') }}</strong> ({{ "{:,}".format(model_card.get('dataset', {}).get('splits', {}).get('total', 7999)).replace(",", ".") }} citra: {{ model_card.get('dataset', {}).get('splits', {}).get('train', 5599) }} latih · {{ model_card.get('dataset', {}).get('splits', {}).get('val', 1200) }} validasi · {{ model_card.get('dataset', {}).get('splits', {}).get('test', 1200) }} uji).
       </p>
+      {% endif %}
 
       <div class="metrics-grid">
         <div class="metric-box">

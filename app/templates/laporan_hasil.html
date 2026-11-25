@@ -19,14 +19,22 @@
   </header>
 
   {% if pred.image_file %}
-    <div class="report-photos{% if not has_cam %} report-photos--single{% endif %}">
+    {% set has_det = pred.detections is not none and (pred.detections | length) > 0 %}
+    <div class="report-photos{% if not has_cam and not has_det %} report-photos--single{% endif %}">
       <div class="report-photo-card">
         <img src="{{ url_for('main.media_file', kind='image', filename=pred.image_file) }}"
              alt="Foto biji kopi"
              class="report-photo-card__img">
         <span class="report-photo-card__lbl">Foto asli</span>
       </div>
-      {% if has_cam %}
+      {% if has_det %}
+        <div class="report-photo-card">
+          <img src="{{ url_for('main.hasil_deteksi_jpg', pred_id=pred.id) }}"
+               alt="Hasil deteksi YOLO11s"
+               class="report-photo-card__img">
+          <span class="report-photo-card__lbl">Deteksi YOLO11s ({{ pred.detections | length }} biji)</span>
+        </div>
+      {% elif has_cam %}
         <div class="report-photo-card">
           <img src="{{ url_for('main.hasil_fokus_jpg', pred_id=pred.id) }}"
                alt="Peta area fokus AI"

@@ -46,11 +46,12 @@
     </div>
   </div>
 
-  {% if has_cam %}
+  {% if view_toggle_options %}
     <div class="hasil-toggle-wrap" data-name="Toggle tampilan foto">
       {{ render_view_toggle(view_toggle_options, aria_label="Tampilan foto hasil", id="hasil-view-toggle") }}
     </div>
 
+    {% if has_cam %}
     <div id="hasil-heat-wrap" class="hasil-heat-wrap"{% if active_tampilan != 'fokus' %} hidden{% endif %} data-name="Keterangan area fokus">
       <div class="heat-legend" aria-label="Skala intensitas fokus model">
         <span class="text-caption">Rendah</span>
@@ -65,6 +66,7 @@
         </p>
       {% endif %}
     </div>
+    {% endif %}
   {% endif %}
 
   {% if sample_banner %}
@@ -79,51 +81,117 @@
     </div>
   {% endif %}
 
-  {% if pred.low_confidence %}
+  {% if no_detection %}
     <div class="hasil-banner-wrap">
       <div class="banner-low-confidence" role="alert">
-        Keyakinan model rendah (&lt; 60%). Pastikan foto hanya memuat 1 biji kopi di latar polos terang dengan pencahayaan merata, lalu coba scan ulang.
+        Tidak ada biji kopi yang terdeteksi pada foto ini. Pastikan biji kopi terlihat jelas, fokus tajam, dan pencahayaan cukup, lalu coba scan ulang.
+      </div>
+    </div>
+  {% elif pred.low_confidence %}
+    <div class="hasil-banner-wrap">
+      <div class="banner-low-confidence" role="alert">
+        Keyakinan model rendah (&lt; 60%). Pastikan foto biji kopi fokus tajam dengan pencahayaan merata, lalu coba scan ulang.
       </div>
     </div>
   {% endif %}
 
-  <div class="hasil-card-wrap" data-name="Kartu wrap">
-    <section class="card" data-name="Kartu hasil" aria-label="Hasil utama klasifikasi">
-      <p class="text-label-sm">Prediksi mutu</p>
+  {% if multi_summary %}
+    <div class="hasil-card-wrap" data-name="Kartu hasil multi-biji">
+      <section class="card" aria-label="Ringkasan deteksi multi-biji YOLO11s">
+        <p class="text-label-sm">Deteksi multi-biji (YOLO11s)</p>
 
-      <div class="hasil-main-row" data-name="Hasil utama">
-        <p class="hasil-class-title">{{ label_name }}</p>
-        <div class="chip-confidence" data-name="Chip keyakinan">
-          <span>Yakin {{ confidence_text }}</span>
+        <div class="hasil-main-row">
+          <p class="hasil-class-title">{{ multi_summary.total }} biji</p>
+          <span class="status-chip status-chip--{{ multi_summary.status }}">
+            {{ multi_summary.status_meta.label }}
+          </span>
         </div>
-      </div>
 
-      <div class="prob-list" data-name="Probabilitas">
-        <p class="text-label-sm">Probabilitas tiap kelas</p>
-        {% for p in probabilities %}
-          <div class="prob-row" data-name="Baris {{ p.name }}">
-            <span class="prob-row__label">{{ p.name }}</span>
-            <div class="prob-row__track" data-name="Track">
-              <div class="prob-row__fill{% if loop.first %} prob-row__fill--top{% endif %}"
-                   style="width: {{ (p.prob * 100) | round(1) }}%"></div>
+        <p class="text-caption">
+          Rata-rata keyakinan {{ confidence_text }} · Dominan <strong>{{ label_name }}</strong>
+        </p>
+
+        <div class="prob-list" data-name="Proporsi kelas">
+          <p class="text-label-sm">Komposisi mutu terdeteksi</p>
+          {% for p in probabilities %}
+            <div class="prob-row">
+              <span class="prob-row__label">{{ p.name }} ({{ p.get('count', 0) }})</span>
+              <div class="prob-row__track">
+                <div class="prob-row__fill{% if loop.first %} prob-row__fill--top{% endif %}"
+                     style="width: {{ (p.prob * 100) | round(1) }}%"></div>
+              </div>
+              <span class="prob-row__pct">{{ p.prob_text }}</span>
             </div>
-            <span class="prob-row__pct">{{ p.prob_text }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
-  </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
 
-  {% if not hide_extra_card %}
-  <div class="hasil-card-wrap hasil-card-wrap--secondary" data-name="Kartu keterangan kelas">
-    <section class="card" aria-label="Keterangan dan rekomendasi mutu">
-      <div>
-        {{ chip_class(pred.label_key, label_name) }}
+    <div class="hasil-banner-wrap">
+      <div class="info-banner info-banner--{{ multi_summary.status }}" role="status">
+        <p class="info-banner__title">{{ multi_summary.status_meta.label }}</p>
+        <p>Persentase biji cacat {{ multi_summary.defect_pct_str }}. {{ multi_summary.status_meta.advice }}</p>
       </div>
-      <p class="hasil-info-desc">{{ description }}</p>
-      <p class="hasil-info-rec">{{ recommendation }}</p>
-    </section>
-  </div>
+    </div>
+
+    <div class="hasil-banner-wrap">
+      <p class="text-caption">
+        Estimasi indikatif berdasarkan jumlah biji pada foto. Bukan pengganti uji mutu resmi SNI 01-2907-2008 yang memakai sistem nilai cacat berbasis berat sampel.
+      </p>
+    </div>
+
+    <div class="hasil-card-wrap hasil-card-wrap--secondary" data-name="Rincian biji terdeteksi">
+      <section class="card" aria-label="Daftar biji terdeteksi">
+        <h2 class="history-item__title">Rincian {{ multi_summary.total }} biji terdeteksi</h2>
+        <div class="kv-list">
+          {% for d in multi_summary.detections_formatted %}
+            <div class="kv-list__row">
+              <span class="kv-list__label">Biji #{{ d.index }} · Yakin {{ d.confidence_text }}</span>
+              <span class="kv-list__value">{{ chip_class(d.label_key, d.label_name) }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  {% else %}
+    <div class="hasil-card-wrap" data-name="Kartu wrap">
+      <section class="card" data-name="Kartu hasil" aria-label="Hasil utama klasifikasi">
+        <p class="text-label-sm">Prediksi mutu</p>
+
+        <div class="hasil-main-row" data-name="Hasil utama">
+          <p class="hasil-class-title">{{ label_name }}</p>
+          <div class="chip-confidence" data-name="Chip keyakinan">
+            <span>Yakin {{ confidence_text }}</span>
+          </div>
+        </div>
+
+        <div class="prob-list" data-name="Probabilitas">
+          <p class="text-label-sm">Probabilitas tiap kelas</p>
+          {% for p in probabilities %}
+            <div class="prob-row" data-name="Baris {{ p.name }}">
+              <span class="prob-row__label">{{ p.name }}</span>
+              <div class="prob-row__track" data-name="Track">
+                <div class="prob-row__fill{% if loop.first %} prob-row__fill--top{% endif %}"
+                     style="width: {{ (p.prob * 100) | round(1) }}%"></div>
+              </div>
+              <span class="prob-row__pct">{{ p.prob_text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    {% if not hide_extra_card and not no_detection %}
+    <div class="hasil-card-wrap hasil-card-wrap--secondary" data-name="Kartu keterangan kelas">
+      <section class="card" aria-label="Keterangan dan rekomendasi mutu">
+        <div>
+          {{ chip_class(pred.label_key, label_name) }}
+        </div>
+        <p class="hasil-info-desc">{{ description }}</p>
+        <p class="hasil-info-rec">{{ recommendation }}</p>
+      </section>
+    </div>
+    {% endif %}
   {% endif %}
 
   {% if morph_view %}
@@ -174,7 +242,7 @@
   {% endif %}
 
   <p class="hasil-model-caption" data-name="Keterangan model">
-    Model CNN kustom · input {{ input_size_str }}
+    {% if has_yolo %}Model YOLO11s · input {{ input_size_str }}{% else %}Model CNN kustom · input {{ input_size_str }}{% endif %}
   </p>
 
   <div class="flex-spacer"></div>

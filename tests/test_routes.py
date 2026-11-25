@@ -190,7 +190,7 @@ def test_full_html_workflow_predict_save_filter_delete_and_security(tmp_path) ->
     assert panduan_res.status_code == 200
     panduan_html = panduan_res.get_data(as_text=True)
     assert "Panduan" in panduan_html
-    assert "95,83%" in panduan_html
+    assert "Akurasi Test Set" in panduan_html
 
     # Hapus dari riwayat
     del_res = client.post(

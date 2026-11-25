@@ -102,14 +102,16 @@ def api_predict():
                 "batch_id": batch_id,
                 "cam": result.get("cam"),
                 "morph": result.get("morph"),
+                "detections": result.get("detections"),
             }
         )
         current_app.logger.info(
-            "api_predict id=%s label=%s conf=%.4f ms=%d",
+            "api_predict id=%s label=%s conf=%.4f ms=%d det=%d",
             pred_id,
             result["label_key"],
             result["confidence"],
             result["inference_ms"],
+            int(result.get("detected_count", 0)),
         )
         return (
             jsonify(
@@ -126,6 +128,8 @@ def api_predict():
                     "probabilities": result["probabilities"],
                     "low_confidence": result["low_confidence"],
                     "inference_ms": result["inference_ms"],
+                    "detections": result.get("detections"),
+                    "detected_count": int(result.get("detected_count", 0)),
                 }
             ),
             200,

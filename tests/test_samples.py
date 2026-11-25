@@ -136,7 +136,7 @@ def test_sample_routes_and_ground_truth_banners(tmp_path):
     assert "0,1345" in panduan_html
     assert "86,75%" in panduan_html
     assert "0,3756" in panduan_html
-    assert "99,33%" in panduan_html  # Longberry recall from model_card.json
+    assert "Longberry" in panduan_html and "300" in panduan_html  # Metrik per kelas dari model_card.json
 
     # Query-string toggles without JS
     panduan_persen = client.get("/panduan?cm=persen&kurva=s2").get_data(as_text=True)

@@ -1,13 +1,14 @@
 {
-  "model_name": "KopiGrade Custom CNN",
-  "version": "1.0.0-s2",
-  "variant": "S2",
-  "architecture_name": "kopigrade_cnn_S2",
-  "pretrained": false,
-  "weights_initialization": "he_normal (random from scratch)",
+  "name": "KopiGrade Arabica Bean Quality Detector (YOLO11s)",
+  "architecture_name": "yolo11s_kopigrade",
+  "model_type": "object_detection",
+  "framework": "Ultralytics YOLO11s -> ONNX Runtime",
+  "version": "2.0.0-yolo11s",
+  "trained_at": "2026-11-25T12:25:49.371114+00:00",
+  "pretrained": true,
   "input_size": [
-    128,
-    128,
+    640,
+    640,
     3
   ],
   "classes": [
@@ -16,71 +17,57 @@
     "peaberry",
     "defect"
   ],
-  "total_params": 617700,
-  "trainable_params": 616292,
-  "keras_size_bytes": 7536650,
-  "tflite_size_bytes": 2469980,
-  "tflite_size_mb": 2.36,
+  "total_params": 9429340,
+  "onnx_size_mb": 36.18,
   "dataset": {
-    "name": "USK-Coffee Dataset (Multi-class Green Arabica Coffee Bean Dataset)",
+    "name": "USK-Coffee Dataset (Multi-Bean Synthetic + Studio Detection, 640×640)",
     "splits": {
-      "train": 5599,
-      "val": 1200,
-      "test": 1200,
-      "total": 7999
-    },
-    "resolution_original": "256x256 RGB",
-    "resolution_model": "128x128 RGB"
-  },
-  "training": {
-    "best_epoch": 44,
-    "epochs_ran": 50,
-    "batch_size": 32,
-    "initial_learning_rate": 0.001,
-    "augment": false,
-    "best_val_accuracy": 0.950833,
-    "best_val_loss": 0.134537,
-    "trained_at_utc": "2026-11-06T12:02:44.053004+00:00",
-    "tensorflow_version": "2.21.0",
-    "keras_version": "3.15.1"
+      "train": 3600,
+      "val": 600,
+      "test": 600,
+      "total": 4800,
+      "source_single_test": 1200
+    }
   },
   "test_metrics": {
-    "n_test": 1200,
-    "accuracy": 0.9583,
-    "macro_precision": 0.9587,
-    "macro_recall": 0.9583,
-    "macro_f1": 0.9581,
+    "accuracy": 0.9142,
+    "macro_f1": 0.9147,
     "per_class": {
       "premium": {
-        "name": "Premium",
-        "precision": 0.95,
-        "recall": 0.95,
-        "f1_score": 0.95,
+        "precision": 0.8498,
+        "recall": 0.8867,
+        "f1": 0.8679,
         "support": 300
       },
       "longberry": {
-        "name": "Longberry",
-        "precision": 0.9582,
-        "recall": 0.9933,
-        "f1_score": 0.9755,
+        "precision": 0.9559,
+        "recall": 0.94,
+        "f1": 0.9479,
         "support": 300
       },
       "peaberry": {
-        "name": "Peaberry",
-        "precision": 0.9482,
-        "recall": 0.9767,
-        "f1_score": 0.9622,
+        "precision": 0.9676,
+        "recall": 0.8967,
+        "f1": 0.9308,
         "support": 300
       },
       "defect": {
-        "name": "Defect",
-        "precision": 0.9786,
-        "recall": 0.9133,
-        "f1_score": 0.9448,
+        "precision": 0.8917,
+        "recall": 0.9333,
+        "f1": 0.9121,
         "support": 300
       }
     },
-    "status": "PASS"
-  },
-  "exported_at_utc": "2026-11-06T13:03:34.365931+00:00"
+    "detection_multi_bean": {
+      "precision": 0.9341,
+      "recall": 0.9182,
+      "mAP50": 0.9708,
+      "mAP50_95": 0.9614
+    },
+    "external_defect_50": {
+      "tested": 50,
+      "defect_correct": 40,
+      "defect_rate": 0.8
+    }
+  }
 }

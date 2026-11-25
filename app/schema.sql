@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS predictions (
   cam TEXT,                          -- v1.1 F-12: JSON 8x8 Grad-CAM
   morph TEXT,                        -- v1.1 F-16: JSON analisis bentuk & warna
   source TEXT NOT NULL DEFAULT 'upload', -- v1.1 F-15: 'upload' atau 'sample'
-  true_label TEXT                    -- v1.1 F-15: kelas asli jika source='sample'
+  true_label TEXT,                   -- v1.1 F-15: kelas asli jika source='sample'
+  detections TEXT                    -- v2.0 YOLO11: JSON daftar bounding box & label biji terdeteksi
 );
 
 CREATE INDEX IF NOT EXISTS idx_pred_saved_created ON predictions(saved, created_at DESC);

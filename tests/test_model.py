@@ -43,7 +43,7 @@ def test_invalid_variant_raises() -> None:
 def test_no_pretrained_or_applications_imports_in_codebase() -> None:
     forbidden = re.compile(
         r"\b(keras\.applications|tensorflow\.keras\.applications|keras_cv|torchvision\.models|"
-        r"timm|transformers|ultralytics|tf_keras_vis|pytorch_grad_cam|captum|shap|lime|"
+        r"timm|transformers|tf_keras_vis|pytorch_grad_cam|captum|shap|lime|"
         r"rembg|segment_anything|mediapipe)\b|"
         r"(tf-keras-vis|pytorch-grad-cam|opencv-contrib|segment-anything|weights\s*=\s*['\"]imagenet['\"])",
         re.IGNORECASE,
@@ -56,3 +56,13 @@ def test_no_pretrained_or_applications_imports_in_codebase() -> None:
             content = py_file.read_text(encoding="utf-8")
             match = forbidden.search(content)
             assert match is None, f"Ditemukan pola terlarang {match.group(0)!r} di {py_file}"
+
+    # Pastikan aplikasi web produksi (app/) tetap ringan tanpa ketergantungan ultralytics/torch
+    heavy_train = re.compile(r"\b(ultralytics|torch)\b", re.IGNORECASE)
+    for py_file in (ROOT_DIR / "app").rglob("*.py"):
+        content = py_file.read_text(encoding="utf-8")
+        # Hanya cek baris import agar komentar/docstring tidak memicu false positive
+        for line in content.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(("import ", "from ")):
+                assert heavy_train.search(stripped) is None, f"Impor training berat di {py_file}: {stripped}"

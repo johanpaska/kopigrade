@@ -43,6 +43,7 @@ from app.predictor import get_predictor
 from app.storage import UploadError, save_upload, validate_upload
 from app.utils import format_datetime_wib, format_number_id, format_percent, verify_csrf
 from app.xai import nested_list_to_cam, render_overlay
+from app.yolo_detector import render_detections_overlay
 from src.config import CLASSES, CLASS_DISPLAY, CLASS_METADATA
 
 main_bp = Blueprint("main", __name__)
@@ -109,6 +110,7 @@ def run_sample_prediction(sample_id: str) -> tuple[str, dict]:
             "morph": result.get("morph"),
             "source": "sample",
             "true_label": str(entry["key"]),
+            "detections": result.get("detections"),
         }
     )
     current_app.logger.info(
@@ -208,6 +210,7 @@ def predict_form():
                 "saved": False,
                 "cam": result.get("cam"),
                 "morph": result.get("morph"),
+                "detections": result.get("detections"),
             }
         )
         current_app.logger.info(
@@ -282,21 +285,40 @@ def hasil_page(pred_id: str):
 
     label_name = cls_meta.get("name", CLASS_DISPLAY.get(record["label_key"], record["label_key"]))
 
-    # XAI / Grad-CAM view state (FR-12.7 - FR-12.9)
+    # Deteksi YOLO11s multi-biji (v2.0) & XAI Grad-CAM (v1.1)
+    detections_raw = record.get("detections")
+    has_yolo = isinstance(detections_raw, list)
+    detections_list: list[dict] = detections_raw if has_yolo else []
+    detected_count = len(detections_list)
+    no_detection = bool(has_yolo and detected_count == 0)
+
     cam_arr = nested_list_to_cam(record.get("cam"))
     has_cam = bool(cam_arr is not None and record.get("image_file"))
     cam_is_zero = bool(cam_arr is not None and float(cam_arr.max()) <= 1e-8)
-    raw_tampilan = (request.args.get("tampilan") or "foto").strip().lower()
-    active_tampilan = "fokus" if (raw_tampilan == "fokus" and has_cam) else "foto"
 
     photo_url = (
         url_for("main.media_file", kind="image", filename=record["image_file"])
         if record.get("image_file")
         else ""
     )
+    deteksi_url = (
+        url_for("main.hasil_deteksi_jpg", pred_id=record["id"])
+        if (has_yolo and detected_count > 0 and record.get("image_file"))
+        else ""
+    )
     fokus_url = url_for("main.hasil_fokus_jpg", pred_id=record["id"]) if has_cam else ""
     photo_alt = "Foto biji kopi yang dianalisis"
+    deteksi_alt = f"Hasil deteksi YOLO11s: {detected_count} biji kopi terdeteksi"
     fokus_alt = f"Peta area fokus model CNN untuk kelas {label_name}"
+
+    default_view = "deteksi" if deteksi_url else "foto"
+    raw_tampilan = (request.args.get("tampilan") or default_view).strip().lower()
+    if raw_tampilan == "deteksi" and deteksi_url:
+        active_tampilan = "deteksi"
+    elif raw_tampilan == "fokus" and has_cam:
+        active_tampilan = "fokus"
+    else:
+        active_tampilan = "foto"
 
     query_extra: dict[str, str] = {}
     if from_param in ("riwayat", "lot"):
@@ -305,7 +327,26 @@ def hasil_page(pred_id: str):
         query_extra["lot"] = lot_param
 
     view_toggle_options = []
-    if has_cam:
+    if deteksi_url:
+        view_toggle_options = [
+            {
+                "label": f"Deteksi YOLO ({detected_count})",
+                "href": url_for("main.hasil_page", pred_id=record["id"], tampilan="deteksi", **query_extra),
+                "active": active_tampilan == "deteksi",
+                "data_view": "deteksi",
+                "data_src": deteksi_url,
+                "data_alt": deteksi_alt,
+            },
+            {
+                "label": "Foto asli",
+                "href": url_for("main.hasil_page", pred_id=record["id"], tampilan="foto", **query_extra),
+                "active": active_tampilan == "foto",
+                "data_view": "foto",
+                "data_src": photo_url,
+                "data_alt": photo_alt,
+            },
+        ]
+    elif has_cam:
         view_toggle_options = [
             {
                 "label": "Foto",
@@ -325,25 +366,71 @@ def hasil_page(pred_id: str):
             },
         ]
 
+    # Ringkasan multi-biji bila YOLO mendeteksi >1 biji dalam 1 foto
+    multi_summary = None
+    if has_yolo and detected_count > 1:
+        counts = {c: 0 for c in CLASSES}
+        for d in detections_list:
+            k = str(d.get("label_key", ""))
+            if k in counts:
+                counts[k] += 1
+        defect_pct = (counts["defect"] / float(detected_count)) * 100.0
+        good_max = float(current_app.config.get("LOT_DEFECT_GOOD_MAX", 5.0))
+        warn_max = float(current_app.config.get("LOT_DEFECT_WARN_MAX", 15.0))
+        if defect_pct <= good_max:
+            st_key = "good"
+        elif defect_pct <= warn_max:
+            st_key = "warn"
+        else:
+            st_key = "bad"
+        st_meta = LOT_STATUS_META[st_key]
+        multi_summary = {
+            "total": detected_count,
+            "counts": counts,
+            "defect_pct": round(defect_pct, 1),
+            "defect_pct_str": format_percent(defect_pct / 100.0, decimals=1),
+            "status": st_key,
+            "status_meta": st_meta,
+            "detections_formatted": [
+                {
+                    "index": idx + 1,
+                    "label_key": d.get("label_key", "premium"),
+                    "label_name": CLASS_DISPLAY.get(str(d.get("label_key", "")), str(d.get("label_name", ""))),
+                    "confidence_text": format_percent(float(d.get("confidence", 0.0)), decimals=1),
+                }
+                for idx, d in enumerate(detections_list)
+            ],
+        }
+
     # Sample ground-truth banner (FR-15.3)
     sample_banner = None
     if record.get("source") == "sample" and record.get("true_label"):
         true_key = str(record["true_label"])
         true_name = CLASS_DISPLAY.get(true_key, true_key.capitalize())
-        is_match = record["label_key"] == true_key
+        is_match = (not no_detection) and (record["label_key"] == true_key)
         sample_banner = {
             "match": is_match,
             "variant": "good" if is_match else "bad",
             "true_name": true_name,
         }
 
+    if active_tampilan == "deteksi" and deteksi_url:
+        active_img_src = deteksi_url
+        active_img_alt = deteksi_alt
+    elif active_tampilan == "fokus" and fokus_url:
+        active_img_src = fokus_url
+        active_img_alt = fokus_alt
+    else:
+        active_img_src = photo_url
+        active_img_alt = photo_alt
+
     return render_template(
         "hasil.html",
-        page_title="Hasil klasifikasi",
+        page_title="Hasil deteksi" if has_yolo else "Hasil klasifikasi",
         show_tab_bar=False,
         active_tab="scan",
         pred=record,
-        label_name=label_name,
+        label_name="Tidak terdeteksi" if no_detection else label_name,
         mutu=cls_meta.get("mutu", 1),
         description=cls_meta.get("description", ""),
         recommendation=cls_meta.get("recommendation", ""),
@@ -354,14 +441,46 @@ def hasil_page(pred_id: str):
         back_url=back_url,
         has_cam=has_cam,
         cam_is_zero=cam_is_zero,
+        has_yolo=has_yolo,
+        detected_count=detected_count,
+        no_detection=no_detection,
+        multi_summary=multi_summary,
         active_tampilan=active_tampilan,
-        active_img_src=fokus_url if active_tampilan == "fokus" else photo_url,
-        active_img_alt=fokus_alt if active_tampilan == "fokus" else photo_alt,
+        active_img_src=active_img_src,
+        active_img_alt=active_img_alt,
         view_toggle_options=view_toggle_options,
         morph_view=_format_morph_view(record.get("morph")),
         sample_banner=sample_banner,
         lot_item_count=lot_item_count,
     )
+
+
+@main_bp.get("/hasil/<pred_id>/deteksi.jpg")
+def hasil_deteksi_jpg(pred_id: str):
+    """Me-render overlay bounding box & label YOLO11s on-demand di atas foto display."""
+    if not HEX32_RE.match(pred_id):
+        abort(404)
+    record = get_prediction(pred_id)
+    if record is None or not record.get("image_file") or not isinstance(record.get("detections"), list):
+        abort(404)
+
+    filename = str(record["image_file"])
+    if not MEDIA_FILENAME_RE.match(filename):
+        abort(404)
+    upload_dir = Path(current_app.config["UPLOAD_DIR"]).resolve()
+    img_path = (upload_dir / filename).resolve()
+    if img_path.parent != upload_dir or not img_path.is_file():
+        abort(404)
+
+    with Image.open(img_path) as disp_img:
+        overlay_img = render_detections_overlay(disp_img.convert("RGB"), record["detections"])
+
+    buf = BytesIO()
+    overlay_img.save(buf, format="JPEG", quality=88, optimize=True)
+    buf.seek(0)
+    resp = send_file(buf, mimetype="image/jpeg", max_age=86400)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 @main_bp.get("/hasil/<pred_id>/fokus.jpg")

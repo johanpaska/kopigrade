@@ -16,6 +16,7 @@ PREDICTIONS_MIGRATION_STATEMENTS: dict[str, str] = {
     "morph": "ALTER TABLE predictions ADD COLUMN morph TEXT",
     "source": "ALTER TABLE predictions ADD COLUMN source TEXT NOT NULL DEFAULT 'upload'",
     "true_label": "ALTER TABLE predictions ADD COLUMN true_label TEXT",
+    "detections": "ALTER TABLE predictions ADD COLUMN detections TEXT",
 }
 
 
@@ -86,6 +87,11 @@ def _row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
             d["morph"] = json.loads(d["morph"])
         except Exception:
             d["morph"] = None
+    if isinstance(d.get("detections"), str) and d["detections"]:
+        try:
+            d["detections"] = json.loads(d["detections"])
+        except Exception:
+            d["detections"] = None
     d["low_confidence"] = bool(d.get("low_confidence"))
     d["saved"] = bool(d.get("saved"))
     d["source"] = d.get("source") or "upload"
@@ -126,14 +132,20 @@ def insert_prediction(record: dict[str, Any]) -> str:
         if morph_val is not None and not isinstance(morph_val, str)
         else morph_val
     )
+    det_val = record.get("detections")
+    det_json = (
+        json.dumps(det_val, ensure_ascii=False)
+        if det_val is not None and not isinstance(det_val, str)
+        else det_val
+    )
 
     db.execute(
         """
         INSERT INTO predictions (
             id, created_at, image_file, thumb_file, label_key,
             confidence, probabilities, low_confidence, inference_ms,
-            model_version, saved, saved_at, batch_id, cam, morph, source, true_label
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            model_version, saved, saved_at, batch_id, cam, morph, source, true_label, detections
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             record["id"],
@@ -145,7 +157,7 @@ def insert_prediction(record: dict[str, Any]) -> str:
             probs_json,
             1 if record.get("low_confidence") else 0,
             int(record.get("inference_ms", 0)),
-            str(record.get("model_version", "1.0.0-s2")),
+            str(record.get("model_version", "2.0.0-yolo11s")),
             1 if record.get("saved") else 0,
             record.get("saved_at"),
             record.get("batch_id"),
@@ -153,6 +165,7 @@ def insert_prediction(record: dict[str, Any]) -> str:
             morph_json,
             str(record.get("source") or "upload"),
             record.get("true_label"),
+            det_json,
         ),
     )
     db.commit()

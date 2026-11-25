@@ -1,0 +1,44 @@
+{
+  "splits": {
+    "train": {
+      "images": 3600,
+      "negative_images": 171,
+      "instances_per_class": {
+        "premium": 3859,
+        "longberry": 4021,
+        "peaberry": 3959,
+        "defect": 3869
+      },
+      "total_instances": 15708
+    },
+    "val": {
+      "images": 600,
+      "negative_images": 34,
+      "instances_per_class": {
+        "premium": 644,
+        "longberry": 690,
+        "peaberry": 615,
+        "defect": 694
+      },
+      "total_instances": 2643
+    },
+    "test": {
+      "images": 600,
+      "negative_images": 37,
+      "instances_per_class": {
+        "premium": 579,
+        "longberry": 717,
+        "peaberry": 581,
+        "defect": 645
+      },
+      "total_instances": 2522
+    }
+  },
+  "canvas_size": 640,
+  "classes": [
+    "premium",
+    "longberry",
+    "peaberry",
+    "defect"
+  ]
+}
