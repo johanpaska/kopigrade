@@ -63,19 +63,19 @@ class Config:
 
     TEAM: list[dict[str, str]] = [
         {
-            "nama": "Johan Paska Situngkir",
-            "nim": "A1 (ML Engineer)",
-            "peran": "Product Owner & Machine Learning Engineer (Dataset, Arsitektur & Pelatihan CNN)",
+            "nama": "Raden Aryo Dwiputra Permana",
+            "nim": "224443017",
+            "peran": "UI/UX Designer, Frontend Engineer & QA (Desain Figma, Antarmuka Web, Kamera WebRTC, Pengujian & Visual QA)",
         },
         {
-            "nama": "Rafiq (Anggota 2)",
-            "nim": "A2 (Backend Engineer)",
-            "peran": "Scrum Master & Backend Engineer (Flask, SQLite, Evaluasi & Deploy PythonAnywhere)",
+            "nama": "Rafiq Kusuma Hidayat",
+            "nim": "224443019",
+            "peran": "Scrum Master & Backend Engineer (Flask, SQLite, REST API, ONNX Runtime, Mode Lot, Ekspor CSV & Deploy)",
         },
         {
-            "nama": "Anggota 3",
-            "nim": "A3 (Frontend & QA)",
-            "peran": "UI/UX Designer, Frontend Engineer & QA (Desain Figma, Kamera Web, Pengujian)",
+            "nama": "Situngkir Johan Paska",
+            "nim": "224443022",
+            "peran": "Product Owner & ML Engineer (Dataset USK-Coffee, Arsitektur CNN Kustom, Pelatihan & Evaluasi YOLO11s)",
         },
     ]
 
