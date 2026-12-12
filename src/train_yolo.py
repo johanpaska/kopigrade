@@ -1,5 +1,3 @@
-"""Pelatihan (fine-tuning) model YOLO11s Object Detection untuk KopiGrade di GPU CUDA."""
-
 from __future__ import annotations
 
 import argparse

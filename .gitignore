@@ -5,6 +5,21 @@ Dataset/
 # Trained model weights in experiments (keep csv/json logs)
 experiments/**/*.keras
 experiments/**/*.h5
+experiments/**/*.pt
+
+# Large pretrained/packaging artifacts & unrelated local docs
+yolo11s.pt
+model/coffee_yolo.pt
+dist/
+*.docx
+*.pdf
+*.bib
+*.ris
+Gambar_2_1_Kerangka_Pemikiran.png
+Gambar_3_1_Alur_Penelitian.png
+docs/journal_figures/
+docs/laporan_figures/
+docs/scopus_figures/
 
 # Runtime directories
 instance/

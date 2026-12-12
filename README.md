@@ -1,208 +1,207 @@
-# KopiGrade — Klasifikasi Mutu Biji Kopi Arabika Menggunakan CNN Kustom Berbasis Web
+# KopiGrade — AI Arabica Coffee Bean Quality Grading
 
-> **Tugas Besar Aplikasi Berbasis AI (CNN) — Mata Kuliah AIT**
-> Klasifikasi otomatis mutu biji kopi hijau Arabika (*green bean*) ke dalam 4 kelas (**Premium / Mutu 1**, **Longberry / Mutu 2**, **Peaberry / Mutu 3**, dan **Defect / Mutu 4**) menggunakan arsitektur **Convolutional Neural Network (CNN) Kustom** yang dibangun dan dilatih sepenuhnya dari nol (*from scratch*, tanpa bobot *pre-trained* maupun *transfer learning*).
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)
+![ONNX Runtime](https://img.shields.io/badge/Inference-YOLO11s%20%2F%20ONNX%20Runtime-005CED)
+![TensorFlow Lite](https://img.shields.io/badge/CNN%20%2B%20XAI-Keras%20%2F%20TFLite-FF6F00?logo=tensorflow&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
+**KopiGrade** is a mobile-first AI web application for automated quality grading of green Arabica coffee beans (*green bean*) into **4 quality grades** — **Premium (Grade 1)**, **Longberry (Grade 2)**, **Peaberry (Grade 3)**, and **Defect (Grade 4)**.
+
+Built on the **USK-Coffee Dataset**, KopiGrade combines a production **YOLO11s multi-bean object detection engine (ONNX Runtime)** with a **from-scratch custom CNN + analytical Grad-CAM XAI engine (TFLite)**, classical morphological & color analysis, sequential **Lot / Batch Grading**, Excel-compatible CSV exports, and print-ready **A4 inspection reports**.
 
 ---
 
-## Pernyataan Keaslian Model (Syarat Dosen #7)
+## Application Preview
 
-> **PERNYATAAN RESMI:**
-> Seluruh arsitektur model CNN pada proyek ini (`kopigrade_cnn_S1`, `kopigrade_cnn_S2`, `kopigrade_cnn_S3`) dirancang sendiri menggunakan Keras Functional API di [`src/model.py`](src/model.py) dan dilatih dari nol dengan inisialisasi bobot acak (`kernel_initializer="he_normal"`, `"pretrained": false`). Proyek ini **sama sekali tidak mengimpor atau menggunakan** `keras.applications`, `torchvision.models`, `timm`, `transformers`, `ultralytics`, ataupun bobot `weights="imagenet"`. Kepatuhan ini diverifikasi secara otomatis oleh unit test [`tests/test_model.py`](tests/test_model.py).
-
----
-
-## 1. Tampilan Aplikasi (Sesuai Desain Figma & Fitur Tambahan v1.1)
-
-Aplikasi mengimplementasikan desain *mobile-first* (390×844 px, terpusat otomatis pada layar desktop) sesuai spesifikasi Figma beserta pengembangan fitur v1.1:
-
-| Layar 1: Scan (`/`) | Layar 2: Hasil (`/hasil/<id>`) | Layar 3: Riwayat (`/riwayat`) | Layar 4: Panduan (`/panduan`) |
+| Scan Screen (`/`) | Grading Result (`/hasil/<id>`) | Inspection History (`/riwayat`) | Interactive Model Guide (`/panduan`) |
 | :---: | :---: | :---: | :---: |
-| ![Layar Scan](reports/visual_qa/app-1-scan.png) | ![Layar Hasil](reports/visual_qa/app-2-hasil.png) | ![Layar Riwayat](reports/visual_qa/app-3-riwayat.png) | ![Layar Panduan](reports/visual_qa/app-4-panduan.png) |
+| ![Scan Screen](reports/visual_qa/app-1-scan.png) | ![Result Screen](reports/visual_qa/app-2-hasil.png) | ![History Screen](reports/visual_qa/app-3-riwayat.png) | ![Guide Screen](reports/visual_qa/app-4-panduan.png) |
 
-| Area Fokus AI Grad-CAM (`F-12`) & Morfologi (`F-16`) | Mode Lot Batch Grading (`F-13`) | Panduan Interaktif & Sampel Uji (`F-15`) | Laporan Cetak A4 (`F-14`) |
+| Grad-CAM AI Focus & Morphology | Lot / Batch Grading Mode | Interactive Guide & Quick Samples | Printable A4 Report |
 | :---: | :---: | :---: | :---: |
-| ![Area Fokus AI](reports/visual_qa/v1_1/v1_1-hasil-fokus-mobile.png) | ![Hasil Lot](reports/visual_qa/v1_1/v1_1-lot-hasil-warn-mobile.png) | ![Panduan Interaktif](reports/visual_qa/v1_1/v1_1-panduan-mobile.png) | ![Laporan Cetak A4](reports/visual_qa/v1_1/v1_1-laporan-lot-a4.png) |
+| ![AI Focus Heatmap](reports/visual_qa/v1_1/v1_1-hasil-fokus-mobile.png) | ![Lot Grading Result](reports/visual_qa/v1_1/v1_1-lot-hasil-warn-mobile.png) | ![Interactive Guide](reports/visual_qa/v1_1/v1_1-panduan-mobile.png) | ![Printable A4 Report](reports/visual_qa/v1_1/v1_1-laporan-lot-a4.png) |
 
 ---
 
-## 2. Fitur Utama
+## Key Features
 
-1. **Kamera Langsung (WebRTC) & Unggah Galeri:** Mengambil foto langsung dari kamera belakang smartphone dengan *center-square crop* otomatis atau mengunggah file `JPG`/`PNG`/`WEBP` (maks. 5 MB).
-2. **Klasifikasi Mutu 4 Kelas Real-Time:** Menampilkan kelas mutu utama, persentase keyakinan (`Yakin 92,4%`), dan grafik batang probabilitas keempat kelas yang diurutkan menurun.
-3. **Deskripsi & Rekomendasi Penanganan Pasca-Panen (F-04):** Setiap kelas dilengkapi penjelasan ciri fisik dan rekomendasi sortasi/penyimpanan.
-4. **Deteksi Keyakinan Rendah / *Low Confidence* (< 60%, F-05):** Menampilkan peringatan otomatis apabila foto kurang fokus, pencahayaan buruk, atau objek bukan biji kopi tunggal.
-5. **Manajemen Riwayat Eksplisit & Filter per Kelas:** Simpan hasil ke SQLite, filter riwayat berdasarkan `Semua` / `Premium` / `Longberry` / `Peaberry` / `Defect` / `Lot`, hapus riwayat, serta pembersihan otomatis untuk hasil yang tidak disimpan setelah 24 jam (`flask purge-unsaved`).
-6. **Transparansi Model & Panduan Interaktif (`F-15`):** Menyajikan panduan pengambilan foto, spesifikasi arsitektur CNN, tabel metrik per kelas, toggle *Confusion Matrix* (`Jumlah` / `Persentase`), tabel perbandingan eksperimen `S1`–`S3`, serta toggle kurva pelatihan (`Perbandingan` / `Kurva S2`).
-7. **Area Fokus AI / Grad-CAM Analitik (`F-12`):** Visualisasi *heatmap* area citra yang paling memengaruhi keputusan model CNN kustom (`b4_pool` `8×8×256` + aturan rantai NumPy murni tanpa library XAI eksternal) dengan toggle `Foto` / `Area fokus AI`.
-8. **Mode Lot / Batch Grading (`F-13`):** Pemeriksaan 2–20 foto biji kopi secara berurutan dengan bilah progres hidup, ringkasan komposisi mutu lot, status indikatif (`Lot baik` ≤ 5% defect, `Perlu sortasi ringan` ≤ 15% defect, `Cacat tinggi` > 15% defect), serta penafian (*disclaimer*) SNI 01-2907-2008.
-9. **Ekspor CSV & Laporan Cetak/PDF A4 (`F-14`):** Unduhan CSV berformat Excel Indonesia (UTF-8 BOM, pemisah `;`, desimal koma, proteksi injeksi formula) untuk Riwayat dan Lot, serta halaman laporan pemeriksaan siap cetak A4 (`/hasil/<id>/laporan` & `/lot/<id>/laporan`).
-10. **Coba Sampel Cepat dari Test Set (`F-15`):** 8 citra sampel deterministik (`seed=42`) dari *held-out test set* yang dapat diuji 1-klik dari Sheet Tips maupun halaman Panduan, lengkap dengan banner pembanding kelas asli (*ground truth*).
-11. **Analisis Bentuk & Warna Pendukung (`F-16`):** Ekstraksi fitur morfologi & warna klasik (rasio panjang:lebar *eigenvalue* momen pusat, kebulatan, luas objek, warna rata-rata RGB/HEX, kecerahan, proporsi area gelap) menggunakan NumPy murni sebagai informasi pendukung keputusan CNN.
+1. **Live WebRTC Camera & Gallery Upload** — Capture photos directly from a smartphone rear camera with automatic center-square framing or upload `JPG`/`PNG`/`WEBP` images (up to 5 MB) with automatic EXIF orientation handling.
+2. **Dual AI Inference Backends (`yolo_onnx` & `tflite`)**:
+   - **YOLO11s Multi-Bean Detection (Default, v2.0):** Detects and classifies multiple coffee beans simultaneously in a single `640×640` frame via lightweight **ONNX Runtime** (`coffee_yolo.onnx`, 36.18 MB) without requiring PyTorch in production.
+   - **Custom CNN + Analytical Grad-CAM (v1.x):** From-scratch Keras CNN (`kopigrade_cnn_S2`, 617.7K params, 2.36 MB TFLite) with pure-NumPy analytical Grad-CAM heatmaps (`b4_pool` `8×8×256`) to highlight visual regions influencing the classification.
+3. **4-Class Arabica Quality Grading & Post-Harvest Recommendations** — Outputs primary grade, confidence score, sorted class probability breakdown, low-confidence warnings (`< 60%`), and actionable sorting/storage guidance.
+4. **Classical Morphology & Color Analysis** — Pure-NumPy feature extraction (length-to-width eigenvalue ratio, circularity, bean area, mean RGB/HEX color, brightness, and dark-spot proportion) to complement deep learning predictions.
+5. **Lot / Batch Grading Mode** — Sequentially inspect 2–20 bean images with live progress tracking, grade composition breakdown, indicative quality status (`Good` ≤ 5% defect, `Light Sorting` ≤ 15%, `High Defect` > 15%), and SNI 01-2907-2008 reference disclaimer.
+6. **History Management, CSV Export & A4 Reports** — Persist inspections to SQLite with class/lot filters and 24-hour auto-purge for unsaved scans (`flask purge-unsaved`), export Excel-ready CSVs (UTF-8 BOM, `;` delimiter, formula-injection safe), and print clean A4 inspection reports.
+7. **Interactive Model Guide & 1-Click Test Samples** — Inspect confusion matrices, experiment comparisons (`S1`–`S3`), training curves, and test 8 deterministic held-out samples directly in the browser with ground-truth comparison banners.
 
 ---
 
-## 3. Tech Stack
+## Model Architectures & Evaluation
 
-| Komponen | Teknologi |
-| :--- | :--- |
-| **Deep Learning & Training** | Python 3.12, Keras 3.15 / TensorFlow 2.21, NumPy, scikit-learn, Matplotlib, Seaborn |
-| **Inferensi Produksi & XAI** | TensorFlow Lite multi-output (`coffee_cnn_xai.tflite`, **2,36 MB** + `head_weights.npz` **134 KB**, float32 XNNPACK CPU delegate / `ai-edge-litert`) |
-| **Backend Web** | Flask 3.1, SQLite3 (`app/schema.sql` + migrasi idempoten), Pillow (validasi & EXIF transpose) |
-| **Frontend** | HTML5 Semantik (Jinja2), Vanilla CSS Custom Properties (`tokens.css`, `print.css`), Vanilla JS (WebRTC Camera, Sequential Lot Queue & Fetch API) |
-| **Pengujian (QA)** | `pytest` & `pytest-cov` (**42 unit/integration tests**, coverage `app/` **91,42%**), 42 skenario Black-Box Testing, Playwright Visual QA |
-| **Deployment** | PythonAnywhere (WSGI + Virtualenv) |
+### 1. Production Model (v2.0) — YOLO11s Multi-Bean Detector (`coffee_yolo.onnx`)
+
+Trained on 4,800 synthetic multi-bean + studio detection scenes (`640×640`, 3,600 train / 600 val / 600 test) derived from USK-Coffee, exported to ONNX Runtime (`9,429,340` parameters, `36.18 MB`).
+
+- **Multi-Bean Detection Test Set (`n = 600`):** Precision **93.41%** · Recall **91.82%** · **mAP@50: 97.08%** · **mAP@50–95: 96.14%**
+- **Single-Bean Held-Out Test Set (`n = 1,200`):** Accuracy **91.42%** · Macro F1-Score **0.9147**
+
+| Quality Grade | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **Premium (Grade 1)** | 0.8498 | 0.8867 | **0.8679** | 300 |
+| **Longberry (Grade 2)** | 0.9559 | 0.9400 | **0.9479** | 300 |
+| **Peaberry (Grade 3)** | 0.9676 | 0.8967 | **0.9308** | 300 |
+| **Defect (Grade 4)** | 0.8917 | 0.9333 | **0.9121** | 300 |
+| **Macro Average** | **0.9163** | **0.9142** | **0.9147** | **1,200** |
+
+| Confusion Matrix (YOLO11s) | Multi-Bean Dataset Preview |
+| :---: | :---: |
+| ![Confusion Matrix](reports/confusion_matrix.png) | ![YOLO Dataset Preview](reports/yolo_dataset_preview.png) |
 
 ---
 
-## 4. Arsitektur CNN Kustom (`kopigrade_cnn_S2`)
+### 2. Custom CNN Engine (v1.x) — `kopigrade_cnn_S2` (`coffee_cnn_xai.tflite`)
+
+Built completely from scratch in Keras (`src/model.py`, `he_normal` initialization, zero pretrained weights) for lightweight single-bean inference (`2.36 MB` TFLite) and analytical Grad-CAM XAI.
 
 ```mermaid
 flowchart LR
-    IN["Input Citra RGB<br/>128×128×3, float32 [0,1]"] --> B1["Blok 1<br/>2×(Conv32 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0,25"]
-    B1 --> B2["Blok 2<br/>2×(Conv64 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0,25"]
-    B2 --> B3["Blok 3<br/>2×(Conv128 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0,30"]
-    B3 --> B4["Blok 4<br/>1×(Conv256 3×3 + BN + ReLU)<br/>MaxPool 2×2"]
-    B4 --> GAP["GlobalAveragePooling2D<br/>(256 fitur)"]
-    GAP --> FC["Dense 128 ReLU<br/>+ Dropout 0,50"]
+    IN["RGB Input<br/>128×128×3 [0,1]"] --> B1["Block 1<br/>2×(Conv32 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0.25"]
+    B1 --> B2["Block 2<br/>2×(Conv64 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0.25"]
+    B2 --> B3["Block 3<br/>2×(Conv128 3×3 + BN + ReLU)<br/>MaxPool 2×2 + Dropout 0.30"]
+    B3 --> B4["Block 4<br/>1×(Conv256 3×3 + BN + ReLU)<br/>MaxPool 2×2"]
+    B4 --> GAP["GlobalAveragePooling2D<br/>(256 features)"]
+    GAP --> FC["Dense 128 ReLU<br/>+ Dropout 0.50"]
     FC --> OUT["Dense 4 Softmax<br/>(Premium, Longberry, Peaberry, Defect)"]
 ```
 
-| Blok / Layer | Output Shape | Konfigurasi |
-| :--- | :--- | :--- |
-| **Input** | `(None, 128, 128, 3)` | Citra RGB ternormalisasi `[0, 1]` |
-| **Blok Konvolusi 1** | `(None, 64, 64, 32)` | `2 × [Conv2D(32, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2) → Dropout(0.25)` |
-| **Blok Konvolusi 2** | `(None, 32, 32, 64)` | `2 × [Conv2D(64, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2) → Dropout(0.25)` |
-| **Blok Konvolusi 3** | `(None, 16, 16, 128)` | `2 × [Conv2D(128, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2) → Dropout(0.30)` |
-| **Blok Konvolusi 4** | `(None, 8, 8, 256)` | `1 × [Conv2D(256, 3×3, same, he_normal) + BN + ReLU] → MaxPool(2×2)` |
-| **Kepala Klasifikasi** | `(None, 4)` | `GlobalAveragePooling2D → Dense(128, ReLU) → Dropout(0.50) → Dense(4, Softmax)` |
-| **Total Parameter** | **617.700** | Trainable: `616.292` · Non-trainable (BN): `1.408` · Ukuran TFLite: **2,36 MB** |
+| Experiment | Architecture | Parameters | Best Val Acc | Test Acc (`n = 1,200`) | Macro F1 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **S1** | Baseline 3-block Conv + Flatten | 4,288,196 | 84.92% | — | — |
+| **S2 (Selected)** | **4-block Conv + BN + Dropout + GAP** | **617,700** | **95.08%** | **95.83%** | **0.9581** |
+| **S3** | 4-block Conv + BN + Dropout + GAP + Aug | 617,700 | 86.75% | — | — |
+
+Keras vs. TFLite export parity: **100.00%** argmax agreement across all 1,200 test images (max probability delta `4.05 × 10⁻⁶`).
 
 ---
 
-## 5. Hasil Eksperimen & Evaluasi pada Test Set (n = 1.200)
+## Tech Stack
 
-### 5.1 Perbandingan 3 Skenario Eksperimen (Validation Set)
-| Skenario | Arsitektur | Parameter | Epoch Terbaik | Best Val Accuracy | Best Val Loss | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **S1** | Baseline 3 blok Conv + Flatten (tanpa BN/Dropout/Aug) | 4.288.196 | 16 | 84,92% | 0,4336 | Baseline |
-| **S2** | **4 blok Conv + BN + Dropout + GAP (tanpa Aug)** | **617.700** | **44** | **95,08%** | **0,1345** | **Model Terpilih (Terbaik)** |
-| **S3** | 4 blok Conv + BN + Dropout + GAP + Augmentasi | 617.700 | 33 | 86,75% | 0,3756 | Pembanding |
-
-### 5.2 Metrik Final Model Terpilih (`S2`) pada Held-Out Test Set (1.200 Citra)
-- **Test Accuracy:** **95,83%** (Target PRD ≥ 85% — **PASS**)
-- **Macro F1-Score:** **0,9581** (Target PRD ≥ 0,85 — **PASS**)
-- **Paritas Export Keras vs. TFLite:** **100,00%** kesepakatan argmax (`1.200/1.200`), selisih probabilitas maks `4,05 × 10⁻⁶`
-
-| Kelas Mutu | Precision | Recall | F1-Score | Support | Target F1 ≥ 0,80 |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Premium (Mutu 1)** | 0,9500 | 0,9500 | **0,9500** | 300 | PASS |
-| **Longberry (Mutu 2)** | 0,9582 | 0,9933 | **0,9755** | 300 | PASS |
-| **Peaberry (Mutu 3)** | 0,9482 | 0,9767 | **0,9622** | 300 | PASS |
-| **Defect (Mutu 4)** | 0,9786 | 0,9133 | **0,9448** | 300 | PASS |
-| **Macro Average** | **0,9587** | **0,9583** | **0,9581** | **1.200** | **PASS** |
-
-![Confusion Matrix](reports/confusion_matrix.png)
+| Layer | Technologies |
+| :--- | :--- |
+| **AI & Computer Vision** | Ultralytics YOLO11s, ONNX Runtime, TensorFlow / Keras 3, TFLite (`ai-edge-litert`), NumPy, scikit-learn |
+| **Backend & Database** | Python 3.12, Flask 3.1, SQLite3 (idempotent migrations), Pillow |
+| **Frontend** | Semantic HTML5 (Jinja2), Vanilla CSS (`tokens.css`, `print.css`), Vanilla JS (WebRTC Camera, Fetch API, Lot Queue) |
+| **Testing & QA** | `pytest`, `pytest-cov`, Black-Box Testing (42 test cases), Playwright Visual QA |
+| **Deployment** | WSGI (`wsgi.py`), PythonAnywhere-ready (`requirements-pythonanywhere.txt`) |
 
 ---
 
-## 6. Cara Menjalankan Aplikasi Secara Lokal
+## Quick Start (Local Development)
 
-```powershell
-# 1. Buat dan aktifkan virtual environment
+### 1. Clone & Setup Virtual Environment
+
+```bash
+git clone https://github.com/johanpaska/kopigrade.git
+cd kopigrade
+
+# Windows (PowerShell)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Instal dependensi aplikasi dan dev/testing
+# macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Install Dependencies & Initialize Database
+
+```bash
 pip install -r requirements-dev.txt
-
-# 3. Inisialisasi database SQLite
 flask --app wsgi init-db
+```
 
-# 4. Jalankan server lokal (http://127.0.0.1:5000)
+### 3. Run the Application
+
+```bash
 flask --app wsgi run
+```
 
-# 5. Jalankan seluruh pengujian otomatis (pytest + coverage)
+Open `http://127.0.0.1:5000` in your browser. Pre-exported production models (`model/coffee_yolo.onnx` and `model/coffee_cnn_xai.tflite`) are included so the web app works immediately out of the box.
+
+> **Switching Inference Backend:** By default, KopiGrade uses `MODEL_BACKEND=yolo_onnx`. Set `MODEL_BACKEND=tflite` in your environment or `.env` file to run the lightweight Custom CNN + Grad-CAM backend.
+
+### 4. Run Automated Tests
+
+```bash
 pytest --cov=app --cov=src -v
 ```
 
 ---
 
-## 7. Cara Melatih Ulang Model dari Awal (Reproduksi Fase 1 & 2)
+## Reproducing Model Training
 
-```powershell
-# 1. Instal dependensi pelatihan
+```bash
 pip install -r requirements-train.txt
 
-# 2. Audit kualitas dataset mentah, proses ke 128x128 PNG, dan buat split stratified 70/15/15
+# 1. Prepare USK-Coffee dataset (128x128 PNG, stratified 70/15/15 split)
 python -m src.prepare_data all
 
-# 3. Buat visualisasi EDA & cek pipeline tf.data
-python -m src.eda
-python -m src.data --check
-
-# 4. Latih ketiga skenario eksperimen (S1, S2, S3)
+# 2. Train Custom CNN scenarios (S1, S2, S3) & export TFLite + XAI
 python -m src.train --variant S1 --epochs 30 --batch 32 --lr 0.0003
 python -m src.train --variant S2 --epochs 50 --batch 32 --lr 0.001
 python -m src.train --variant S3 --epochs 50 --batch 32 --lr 0.001 --augment
-
-# 5. Buat kurva training dan evaluasi model terbaik (S2) pada test set
-python -m src.evaluate --curves-only
 python -m src.evaluate --variant S2
-
-# 6. Export ke TFLite produksi & verifikasi paritas 100%
 python -m src.export --variant S2 --verify
-
-# 7. Export model multi-output XAI (coffee_cnn_xai.tflite + head_weights.npz) & verifikasi paritas 1.200 citra uji
 python -m src.export_xai --verify
 
-# 8. Hitung statistik referensi morfologi pada train split (morph_reference.json) & audit kualitas segmentasi
-python -m src.morph_reference
-
-# 9. Ekspor 8 sampel deterministik test set & aset laporan interaktif ke app/static/
-python -m src.export_app_assets --samples --reports
+# 3. Prepare multi-bean detection dataset, train YOLO11s & export ONNX
+python -m src.prepare_yolo_data
+python -m src.train_yolo
+python -m src.export_yolo
 ```
 
 ---
 
-## 8. Struktur Folder Proyek
+## Project Structure
 
 ```text
-AIT/
-├── app/                        # Aplikasi web Flask (factory, routes, API, lot, xai, morphology, export, SQLite, templates, static)
-├── design/                     # Referensi screenshot & aset SVG asli dari Figma
-├── docs/                       # Dokumentasi proyek (PRD, PRD_v1.1, TASKS, PROGRESS, TESTING, DEPLOY, CONTRIBUTION, trello/)
-├── experiments/                # Log history.csv & config.json eksperimen S1, S2, S3
-├── model/                      # Model produksi (coffee_cnn.tflite, coffee_cnn_xai.tflite, head_weights.npz, morph_reference.json, experiments.json, labels.json, model_card.json)
-├── notebooks/                  # Notebook dokumentasi pelatihan (training_cnn.ipynb)
-├── reports/                    # Grafik EDA, kurva training, confusion matrix, xai_parity.json, morph_audit.png, visual QA
-├── src/                        # Modul ML (config, preprocess, prepare_data, data, model, train, evaluate, export, export_xai, morph_reference, export_app_assets, eda)
-├── tests/                      # 42 unit & integration tests (pytest) + fixtures
-├── wsgi.py                     # Entrypoint WSGI (lokal & PythonAnywhere)
-├── requirements.txt            # Dependensi produksi ringan
-├── requirements-train.txt      # Dependensi pelatihan CNN
-└── requirements-dev.txt        # Dependensi pengujian (pytest, pytest-cov)
+kopigrade/
+├── app/                   # Flask app factory, routes, REST API, YOLO/TFLite predictors, XAI, morphology, lot, CSV export, templates & static
+├── demo_samples/          # Sample test images for quick verification
+├── design/                # Figma design references & SVG assets
+├── docs/                  # Project documentation (PRD, testing, deployment, contribution)
+├── experiments/           # Training metrics logs (S1, S2, S3, YOLO11s)
+├── model/                 # Production models (coffee_yolo.onnx, coffee_cnn_xai.tflite, head_weights.npz, model_card.json, labels.json)
+├── notebooks/             # Training documentation notebook (training_cnn.ipynb)
+├── reports/               # EDA plots, training curves, confusion matrices, parity reports & visual QA screenshots
+├── src/                   # ML pipelines (data preparation, CNN & YOLO11s training, evaluation, ONNX/TFLite export)
+├── tests/                 # Automated unit & integration tests (pytest)
+├── wsgi.py                # WSGI entrypoint
+└── requirements*.txt      # Production, training, dev, and PythonAnywhere requirements
 ```
 
 ---
 
-## 9. Tim Pengembang & Kontribusi
+## Team & Contributors
 
-| Kode | Nama Anggota | Peran Utama | Modul & Tanggung Jawab |
-| :---: | :--- | :--- | :--- |
-| **A1** | **Johan Paska Situngkir** | Product Owner & ML Engineer | Akuisisi & audit dataset USK-Coffee, preprocessing `128×128`, desain & pelatihan CNN kustom (`S1`–`S3`), evaluasi test set, export TFLite & XAI multi-output, referensi morfologi, ekspor sampel test set (`src/`, `notebooks/`) |
-| **A2** | **Rafiq (Anggota 2)** | Scrum Master & Backend Engineer | App factory Flask, skema & migrasi SQLite, REST API `/api/predict`, Mode Lot (`app/lot.py`), ekspor CSV (`app/export.py`), singleton `Predictor` + XAI (`app/xai.py`), CLI pembersihan, deploy PythonAnywhere (`app/`, `wsgi.py`, `docs/DEPLOY.md`) |
-| **A3** | **Anggota 3** | UI/UX, Frontend Engineer & QA | Implementasi antarmuka sesuai Figma, kamera WebRTC, UI Mode Lot, toggle Area Fokus AI, kartu morfologi (`app/morphology.py`), laporan cetak A4 (`print.css`), Panduan interaktif, unit/integration testing `pytest` (42 tests), black-box testing TC-01..TC-42 & visual QA (`app/templates/`, `app/static/`, `tests/`, `docs/TESTING.md`) |
-
-*(Rincian kontribusi per task dan commit tersedia di [`docs/CONTRIBUTION.md`](docs/CONTRIBUTION.md)).*
+| Member | Role |
+| :--- | :--- |
+| **Johan Paska Situngkir** | Product Owner & ML Engineer — USK-Coffee pipeline, Custom CNN (`S1`–`S3`), YOLO11s training & evaluation, ONNX/TFLite/XAI export |
+| **Rafiq Kusuma Hidayat** | Scrum Master & Backend Engineer — Flask architecture, SQLite schema, REST API, ONNX Runtime integration, Lot Mode, CSV export & deployment |
+| **Raden Aryo Dwiputra Permana** | UI/UX Designer, Frontend Engineer & QA — Figma design, mobile-first UI, WebRTC camera, A4 print layout, pytest & Visual QA |
 
 ---
 
-## 10. Sumber Dataset & Sitasi Literatur
+## Dataset & References
 
-1. **Dataset Utama:** **USK-Coffee Dataset** (*Multi-class Green Arabica Coffee Bean Dataset* — 8.000 citra: *Premium, Longberry, Peaberry, Defect* @ 2.000 citra/kelas). ComVis Lab Universitas Syiah Kuala. Dokumentasi sumber: [`data/raw/SOURCE.md`](data/raw/SOURCE.md).
-2. **Literatur Acuan:**
-   - Arboleda, E. R., Fajardo, A. C., & Medina, R. P. (2021–2023). *Classification of coffee bean species and defects using image processing and deep learning*.
-   - Huang, N.-F., Chou, D.-L., Lee, C.-A., & Wu, F.-P. (2020/2022). *Smart agriculture: real-time classification of green coffee beans by using a convolutional neural network*. IET Smart Cities.
-   - Janandi, R., & Cenggoro, T. W. (2020/2022). *An implementation of Convolutional Neural Network for coffee beans quality classification in a mobile information system*.
-   - Febriana, A., Muchtar, K., Dawood, R., & Lin, C.-Y. (2022). *USK-CoffeeDataset: A Multi-Class Green Arabica Coffee Bean Dataset for Deep Learning*. IEEE International Conference on Cybernetics and Computational Intelligence (CyberneticsCom) / ComVis Lab Universitas Syiah Kuala.
+- **Dataset:** **USK-Coffee Dataset** (*Multi-Class Green Arabica Coffee Bean Dataset* — 8,000 images across *Premium, Longberry, Peaberry, Defect*), ComVis Lab, Universitas Syiah Kuala.
+- Febriana, A., Muchtar, K., Dawood, R., & Lin, C.-Y. (2022). *USK-CoffeeDataset: A Multi-Class Green Arabica Coffee Bean Dataset for Deep Learning*. IEEE CyberneticsCom.
+- Huang, N.-F., Chou, D.-L., Lee, C.-A., & Wu, F.-P. (2020). *Smart agriculture: real-time classification of green coffee beans by using a convolutional neural network*. IET Smart Cities.
+
+---
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).

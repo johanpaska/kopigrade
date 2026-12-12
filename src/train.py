@@ -1,5 +1,3 @@
-"""Script pelatihan model CNN kustom KopiGrade (T2.3 & T2.4)."""
-
 from __future__ import annotations
 
 import argparse
