@@ -1,0 +1,5 @@
+# Mark notebooks, docs, and static vendor assets so GitHub detects Python as the primary language
+notebooks/** linguist-documentation
+docs/** linguist-documentation
+reports/** linguist-documentation
+app/static/** linguist-vendored
