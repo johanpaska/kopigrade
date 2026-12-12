@@ -1,5 +1,6 @@
 # KopiGrade — AI Arabica Coffee Bean Quality Grading
 
+[![CI](https://github.com/johanpaska/kopigrade/actions/workflows/ci.yml/badge.svg)](https://github.com/johanpaska/kopigrade/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/Inference-YOLO11s%20%2F%20ONNX%20Runtime-005CED)
