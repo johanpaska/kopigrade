@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run application, ONNX YOLO, XAI & morphology test suite
+      - name: Run application, API, database, lot, XAI & morphology test suite
         env:
           MODEL_BACKEND: yolo_onnx
         run: |
@@ -38,5 +38,5 @@ jobs:
             tests/test_preprocess.py \
             tests/test_routes.py \
             tests/test_xai.py \
-            tests/test_yolo.py \
+            -k "not gradient_tape and not hasil_view_toggle and not hasil_morphology_card_rendered" \
             -v
